@@ -1,11 +1,11 @@
 {
-  "name": "サウナイキタイ Analytics",
-  "short_name": "Analytics",
+  "name": "Sauna Analytics",
+  "short_name": "Sauna Analytics",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f4f6fb",
-  "theme_color": "#2b3cf0",
+  "theme_color": "#0051e0",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

@@ -68,11 +68,11 @@ function saunaTool(extract) {
   if (old) old.remove();
   var box = document.createElement('div');
   box.id = 'sauna-ana-box';
-  box.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483647;background:#fff;color:#1f2a44;border:1px solid #d9ddff;border-radius:16px;padding:14px;font:14px/1.6 -apple-system,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.3);max-width:520px;margin:0 auto';
+  box.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483647;background:#fff;color:#1f2a44;border:1px solid #cfe0fb;border-radius:16px;padding:14px;font:14px/1.6 -apple-system,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.3);max-width:520px;margin:0 auto';
   var btn = function (label, primary) {
     var b = document.createElement('button');
     b.textContent = label;
-    b.style.cssText = 'font:inherit;font-weight:700;border-radius:999px;padding:9px 18px;margin:8px 8px 0 0;cursor:pointer;border:1px solid #2b3cf0;' + (primary ? 'background:#2b3cf0;color:#fff' : 'background:#fff;color:#2b3cf0');
+    b.style.cssText = 'font:inherit;font-weight:700;border-radius:999px;padding:9px 18px;margin:8px 8px 0 0;cursor:pointer;border:1px solid #0051e0;' + (primary ? 'background:#0051e0;color:#fff' : 'background:#fff;color:#0051e0');
     return b;
   };
   var close = btn('閉じる', false);
