@@ -189,12 +189,10 @@ h2 .push{margin-left:auto}
 .rdonut svg{transform:rotate(-90deg);display:block}
 .rdonut .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:11px;font-weight:600;color:var(--sub)}
 .rdonut .c b{display:block;font-size:24px;font-weight:800;color:var(--ink);line-height:1.1}   /* 都道府県の割合の円(.donut .c b)と同じサイズ */
-.rep-bot .lab{font-size:12px;color:var(--sub);margin-bottom:4px}
-.rep-bot{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
-.rep-bot .big{font-size:34px;font-weight:800;line-height:1}
-.rep-bot .big small{font-size:13px;color:var(--sub);font-weight:600;margin-left:3px}
-.rep-legend{font-size:12px;color:var(--sub);flex:1;max-width:190px}
-.rep-legend div{display:flex;align-items:center;gap:8px;padding:3px 0}
+.rep-note{margin:10px 0 0;text-align:center;font-size:11px;line-height:1.5;color:var(--sub)}
+.rep-bot{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.rep-legend{font-size:13px;color:var(--sub);width:100%}
+.rep-legend div{display:flex;align-items:center;gap:8px;padding:4px 0}
 .rep-legend i{width:10px;height:10px;border-radius:50%;flex:none}
 .rep-legend span{flex:1}
 .rep-legend b{color:var(--ink);font-size:15px}
@@ -600,16 +598,15 @@ function renderRepeat() {
   if (!T) { setRepeat('<div class="empty">データがありません</div>'); return; }
   const rep = rows.filter((r) => r.n >= 2).length, first = T - rep;
   const rp = Math.round(rep / T * 100), fp = 100 - rp;
-  const perFac = rows.reduce((a, r) => a + r.n, 0) / T;   // 1施設あたりの平均訪問回数
   const BLUE = '#0051e0', MINT = '#2fd1b0', R = 62, C = 2 * Math.PI * R;
   const svg = `<svg width="150" height="150" viewBox="0 0 150 150"><circle r="${R}" cx="75" cy="75" fill="none" stroke="${MINT}" stroke-width="22"/>${rep ? `<circle r="${R}" cx="75" cy="75" fill="none" stroke="${BLUE}" stroke-width="22" stroke-dasharray="${rep / T * C} ${C}"/>` : ''}</svg>`;
   setRepeat(`<div class="rep-top">
     <div class="rep-side"><i style="background:${MINT}"></i>初訪問<b>${fp}%</b></div>
     <div class="rdonut">${svg}<div class="c"><div><b>${fmt(T)}</b>施設</div></div></div>
     <div class="rep-side"><i style="background:${BLUE}"></i>リピート<b>${rp}%</b></div></div>
-  <div class="rep-bot"><div><div class="lab">1施設あたり</div><div class="big">${fmt(perFac, 1)}<small>回</small></div></div>
-    <div class="rep-legend"><div><i style="background:${BLUE}"></i><span>リピート</span><b>${fmt(rep)}<small>施設</small></b></div><div><i style="background:${MINT}"></i><span>初訪問</span><b>${fmt(first)}<small>施設</small></b></div></div></div>
-  <div class="empty" style="padding-top:12px">2回以上訪れた施設を「リピート」として集計しています</div>`);
+  <p class="rep-note">2回以上訪れた施設を「リピート」として集計しています</p>
+  <div class="rep-bot">
+    <div class="rep-legend"><div><i style="background:${BLUE}"></i><span>リピート</span><b>${fmt(rep)}<small>施設</small></b></div><div><i style="background:${MINT}"></i><span>初訪問</span><b>${fmt(first)}<small>施設</small></b></div></div></div>`);
 }
 
 /* 訪問都道府県マップ: 初めて訪れた順に、1県ずつ青く点灯（カードが画面に入ったときに1回だけ） */
