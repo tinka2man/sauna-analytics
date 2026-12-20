@@ -28,10 +28,9 @@ button{cursor:pointer}
 
 /* ---- サイドバー ---- */
 aside{background:var(--white);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;padding:24px 0;display:flex;flex-direction:column}
-.logo{display:flex;align-items:center;gap:10px;padding:0 24px 28px;font-weight:800;font-size:15px;line-height:1.25;color:var(--ink)}
+.logo{display:flex;align-items:center;gap:10px;padding:0 24px 28px;font-weight:800;font-size:16px;line-height:1.25;color:var(--ink);white-space:nowrap}
 .logo i{width:34px;height:34px;border-radius:10px;overflow:hidden;display:block;font-style:normal;flex:none}
 .logo i img,.hlogo img{width:100%;height:100%;display:block}
-.logo small{display:block;color:var(--blue);font-size:11px;font-weight:700;letter-spacing:.04em}
 nav a{display:flex;align-items:center;gap:16px;padding:13px 24px;color:var(--sub);text-decoration:none;font-weight:600;font-size:14px;position:relative;transition:color .15s}
 nav a svg{width:20px;height:20px;flex:none;fill:currentColor}
 nav a:hover{color:var(--blue)}
@@ -42,7 +41,7 @@ nav a.on::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:5p
 /* ---- ヘッダー ---- */
 .main{min-width:0}
 header{background:var(--white);display:flex;align-items:center;gap:14px;padding:16px 32px;position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line)}
-header h1{font-size:22px;margin:0;font-weight:800}
+header h1{display:none;font-size:22px;margin:0;font-weight:800}
 .spacer{flex:1}
 .search{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:999px;padding:0 16px;height:42px;width:280px;color:var(--sub)}
 .search input{border:0;background:transparent;outline:0;width:100%;color:var(--ink);font-size:13px}
@@ -82,7 +81,6 @@ h2 .push{margin-left:auto}
 /* カード風KPI */
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .hlogo{display:none}
-h1 .t-sp{display:none}
 .kcard{border-radius:22px;background:var(--white);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;min-height:180px}
 .kcard .top{padding:20px 22px 14px;flex:1}
 .kcard .l{font-size:12px;color:var(--sub)}
@@ -231,8 +229,7 @@ footer{display:none;color:var(--sub);font-size:10.5px;line-height:1.6;text-align
   /* ヘッダー：タイトル1行 */
   header{padding:calc(10px + env(safe-area-inset-top)) 14px 10px;gap:10px;flex-wrap:wrap}
   .hlogo{display:block;width:32px;height:32px;border-radius:9px;overflow:hidden;font-style:normal;flex:none}
-  header h1{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
-  h1 .t-pc{display:none}h1 .t-sp{display:inline}
+  header h1{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
   .spacer,.last,#exportBtn{display:none}
   .avatar{width:40px;height:40px;font-size:12px}
   header .btn{width:40px;height:40px;padding:0;justify-content:center}
@@ -269,7 +266,7 @@ footer{display:none;color:var(--sub);font-size:10.5px;line-height:1.6;text-align
 <body>
 <div class="app">
 <aside>
-  <div class="logo"><i><img src="icon-192.png" alt="" width="34" height="34"></i><div>Sauna<small>Analytics</small></div></div>
+  <div class="logo"><i><img src="icon-192.png" alt="" width="34" height="34"></i><div>Sauna Analytics</div></div>
   <nav id="nav">
     <a href="#overview" class="on"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z"/></svg><span>ホーム</span></a>
     <a href="#yearly"><svg viewBox="0 0 24 24"><path d="M4 20h16v2H4zM5 10h3v9H5zm5-6h3v15h-3zm5 8h3v7h-3z"/></svg><span>年別</span></a>
@@ -282,7 +279,7 @@ footer{display:none;color:var(--sub);font-size:10.5px;line-height:1.6;text-align
 
 <div class="main">
 <header>
-  <i class="hlogo"><img src="icon-192.png" alt="" width="32" height="32"></i><h1><span class="t-pc">ダッシュボード</span><span class="t-sp">Sauna Analytics</span></h1>
+  <i class="hlogo"><img src="icon-192.png" alt="" width="32" height="32"></i><h1>Sauna Analytics</h1>
   <div class="spacer"></div>
   <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" placeholder="施設名で絞り込み"></label>
   <div class="last" id="last"></div>
