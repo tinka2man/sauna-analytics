@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>データの追加の仕方 | サウナイキタイ Analytics</title>
+<meta name="theme-color" content="#2b3cf0">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--blue:#2b3cf0;--blue-d:#1b25c9;--blue-l:#eef0ff;--mint:#2fd1b0;--ink:#1f2a44;--sub:#6f7a92;--line:#e8ecf4;--bg:#f4f6fb;--red:#ff4d4f}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.75;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+header a{color:var(--blue);text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap}
+header b{font-size:15px;flex:1;text-align:center;margin-right:64px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{max-width:640px;margin:0 auto;padding:20px 16px}
+h1{font-size:22px;margin:6px 0 8px}
+h2{font-size:18px;margin:34px 0 10px;padding-left:10px;border-left:4px solid var(--blue)}
+.lead{color:var(--sub);font-size:14px;margin:0 0 16px}
+.card{background:#fff;border-radius:20px;padding:18px 18px;box-shadow:0 4px 24px rgba(43,60,240,.06);margin-bottom:14px}
+.flow{display:flex;gap:8px;align-items:stretch;margin:14px 0 4px}
+.flow div{flex:1;background:var(--blue-l);border-radius:14px;padding:10px 8px;text-align:center;font-size:12px;font-weight:700;color:var(--blue-d)}
+.flow div small{display:block;color:var(--sub);font-weight:500;margin-top:2px}
+.flow i{align-self:center;color:var(--sub);font-style:normal}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+ol.steps>li{counter-increment:s;position:relative;padding:0 0 22px 44px}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px}
+ol.steps>li:not(:last-child)::after{content:"";position:absolute;left:14px;top:34px;bottom:6px;width:2px;background:var(--line)}
+ol.steps b{color:var(--ink)}
+.note{background:#fff8e6;border-radius:12px;padding:10px 12px;font-size:13px;margin:10px 0}
+.note.red{background:#fff0f0}
+figure{margin:10px 0 0}
+figure img{width:100%;max-width:360px;height:auto;border-radius:16px;border:1px solid var(--line);display:block;box-shadow:0 4px 16px rgba(20,30,60,.08)}
+figcaption{font-size:12px;color:var(--sub);margin-top:6px}
+.red-dot{display:inline-block;width:10px;height:10px;border:2px solid var(--red);border-radius:50%;vertical-align:-1px;margin-right:2px}
+details{background:#fff;border-radius:16px;padding:12px 16px;margin-bottom:10px;box-shadow:0 2px 12px rgba(43,60,240,.05)}
+summary{font-weight:700;cursor:pointer}
+details p{margin:8px 0 0;font-size:14px}
+code{background:var(--blue-l);border-radius:6px;padding:1px 6px;font-size:.9em}
+.toc{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
+.toc a{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;color:var(--blue);text-decoration:none}
+</style>
+</head>
+<body>
+<header><a href="./">‹ アプリ</a><b>データの追加の仕方</b></header>
+<main>
+  <h1>データの追加の仕方</h1>
+  <p class="lead">サウナイキタイの自分のページを見ながら、新しいサ活をアプリに追加します。サイトへの自動アクセスはせず、<b>いつもどおり自分のSafariで開いているページ</b>から読み取ります。</p>
+
+  <div class="card">
+    <b>全体の流れ</b>
+    <div class="flow">
+      <div>① 読み取る<small>Safariで<br>ブックマーク</small></div><i>›</i>
+      <div>② コピー<small>小窓の<br>「コピー」</small></div><i>›</i>
+      <div>③ 追加<small>アプリで<br>貼り付け</small></div>
+    </div>
+    <div class="toc"><a href="#first">最初の1回</a><a href="#update">更新するとき</a><a href="#all">全件を入れる</a><a href="#faq">困ったとき</a><a href="#backup">バックアップ</a></div>
+  </div>
+
+  <h2 id="first">最初の1回だけ: ブックマークを作る</h2>
+  <div class="card">
+    <ol class="steps">
+      <li><b>アプリでコードをコピーする。</b><br>アプリの右上のボタン（データを更新）→「ブックマークの作り方」を開き、<b>「コードをコピー」</b>を押します。
+        <figure><img src="guide/app-bookmark-code.png" alt="ブックマークの作り方とコードをコピーのボタン" loading="lazy" onerror="this.closest('figure').remove()"><figcaption><span class="red-dot"></span>赤い枠のボタンを押します。</figcaption></figure></li>
+      <li><b>Safariでブックマークを追加する。</b><br>Safariで、サウナイキタイなど適当なページを開き、共有ボタン →「ブックマークを追加」で保存します。
+        <figure><img src="guide/step-add-bookmark.png" alt="ブックマークを追加する画面" loading="lazy" onerror="this.closest('figure').remove()"></figure></li>
+      <li><b>ブックマークを編集して、コードを貼り付ける。</b><br>ブックマークの一覧で、いま保存したものを長押しして「編集」を選びます。<b>名前</b>を「サ活を読み取る」に、<b>アドレス</b>を、いったん全部消してから、コピーしたコードに貼り替えます。
+        <figure><img src="guide/step-edit-bookmark.png" alt="ブックマークの編集画面" loading="lazy" onerror="this.closest('figure').remove()"></figure>
+        <div class="note">これでブックマークの完成です。この作業は<b>最初の1回だけ</b>です。</div></li>
+    </ol>
+  </div>
+
+  <h2 id="update">更新するとき（新しいサ活を追加する）</h2>
+  <div class="card">
+    <ol class="steps">
+      <li><b>自分のサ活一覧を開く。</b><br>Safariで、サウナイキタイの自分のページ（<code>sauna-ikitai.com/saunners/自分のID</code>）を開きます。新しいサ活は、一番上のページに並びます。</li>
+      <li><b>ブックマーク「サ活を読み取る」を押す。</b><br>画面の下のアドレスバーをタップして、ブックマークのマークを押し、「サ活を読み取る」を選びます。
+        <figure><img src="guide/step-run-bookmark.png" alt="ブックマーク一覧の「サ活を読み取る」" loading="lazy"><figcaption><span class="red-dot"></span>赤い枠の「サ活を読み取る」を押します。</figcaption></figure></li>
+      <li><b>小窓の「コピー」を押す。</b><br>ページの下に小窓が出て、読み取った件数が表示されます。<b>「コピー」</b>を押して、「コピーしました」に変わるのを確認します。
+        <figure><img src="guide/step-overlay.png" alt="読み取り結果の小窓" loading="lazy" onerror="this.closest('figure').remove()"></figure>
+        <div class="note red">ブックマークを押しただけでは、まだコピーされません。<b>「コピー」を押して初めて</b>、内容がコピーされます。</div></li>
+      <li><b>アプリで貼り付けて更新する。</b><br>ホーム画面のアプリを開き、右上のボタン（データを更新）→ <b>「コピーした内容を貼り付けて更新」</b>を押します。iPhoneに「貼り付け」と出たら、それも押します。
+        <figure><img src="guide/app-sheet.png" alt="更新の画面" loading="lazy"><figcaption><span class="red-dot"></span>このボタンを押します。</figcaption></figure></li>
+      <li><b>内容を確認して「追加する」。</b><br>新しいサ活の件数と、直近の数件が表示されます。内容を見て、<b>「追加する」</b>を押します。すでに登録済みのサ活は、自動で除外されます。
+        <figure><img src="guide/app-preview.png" alt="確認画面" loading="lazy"><figcaption><span class="red-dot"></span>追加すると、画面の数字に反映されます。</figcaption></figure></li>
+    </ol>
+    <div class="note">週に1回など、好きなタイミングで大丈夫です。たまっても、ページ数が増えるだけで、取りこぼしはありません。</div>
+  </div>
+
+  <h2 id="all">全件を入れるとき（最初のデータ）</h2>
+  <div class="card">
+    <p style="margin-top:0">サ活が多いと、1ページ20件ずつなので、ページ数ぶんの読み取りが必要です。次のコツで、手間を減らせます。</p>
+    <ol class="steps">
+      <li><b>各ページで、ブックマークを押すだけ。</b>「コピー」は、まだ押しません。小窓に「このページ 20 件 / <b>累計 100 件</b>」のように、溜まった件数が出ます。</li>
+      <li><b>次のページへ進んで、同じことを繰り返す。</b>ページの下の「次へ」で進みます。</li>
+      <li><b>5〜10ページごとに「コピー」。</b>アプリに貼り付けて「追加する」を押します。「コピー」を押すと、累計は空になります。</li>
+    </ol>
+    <div class="note">途中で止めても、そこまでの分は、アプリに残ります。何度繰り返しても、重複は増えません。</div>
+  </div>
+
+  <h2 id="faq">うまくいかないとき</h2>
+  <details><summary>「新しいサ活はありません」と出る</summary><p>次のページを読み取ったのにこの表示なら、小窓の<b>「コピー」</b>を押せていない可能性があります。以前コピーした内容が残っていて、それがもう一度貼られています。確認画面の「コピーした内容」の日付の範囲と、「◯分前にコピー」を見て、新しい内容か確かめられます。</p></details>
+  <details><summary>「貼り付け」の欄が出て、自動で読み取れない</summary><p>iPhoneでは、ボタンを押すと、「貼り付け」と書かれた小さな表示が出ることがあります。それを押してください。出ないときは、下の欄をタップして（全部選択されます）、貼り付けて「この内容を確認」を押します。</p></details>
+  <details><summary>ブックマークを押しても小窓が出ない</summary><p>ページを開いた状態で、<b>アドレスバーをタップ</b>してから、ブックマークを開いて押してください。また、自分のサ活一覧のページ（<code>/saunners/数字</code>）を開いているか確認してください。</p></details>
+  <details><summary>「読み取れませんでした」と出る</summary><p>サ活が並んでいる、自分の一覧ページで押してください。トップページや、サ活の個別のページでは、読み取れません。</p></details>
+  <details><summary>「別のユーザーのページです」と出る</summary><p>アプリに保存されているデータとは、別の人のページを読み取っています。混ざらないよう、追加を止めています。</p></details>
+
+  <h2 id="backup">バックアップを取っておく</h2>
+  <div class="card">
+    <p style="margin-top:0">データは、このiPhoneの中にだけ保存されます。アプリを消すと、なくなるので、ときどきバックアップを書き出しておくと安心です。</p>
+    <ol class="steps">
+      <li><b>「データを更新」→「バックアップ・ファイルの読み込み」を開き、「バックアップを書き出す」を押す。</b>
+        <figure><img src="guide/app-backup.png" alt="バックアップを書き出すボタン" loading="lazy"><figcaption><span class="red-dot"></span>このボタンを押します。</figcaption></figure></li>
+      <li><b>「"ファイル"に保存」を選んで、iCloud Driveなどに置く。</b>戻すときは、同じ場所の「バックアップを読み込む（JSON）」で、そのファイルを選びます。</li>
+    </ol>
+  </div>
+</main>
+</body>
+</html>

@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>サウナイキタイ ANALYTICS</title>
+<title>サウナイキタイ Analytics</title>
 <meta name="theme-color" content="#2b3cf0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="サウナイキタイ ANALYTICS">
+<meta name="apple-mobile-web-app-title" content="サウナイキタイ Analytics">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
 :root{
@@ -29,7 +29,8 @@ button{cursor:pointer}
 /* ---- サイドバー ---- */
 aside{background:var(--white);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;padding:24px 0;display:flex;flex-direction:column}
 .logo{display:flex;align-items:center;gap:10px;padding:0 24px 28px;font-weight:800;font-size:15px;line-height:1.25;color:var(--ink)}
-.logo i{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--blue),var(--sky));display:grid;place-items:center;color:#fff;font-style:normal;font-size:18px;flex:none}
+.logo i{width:34px;height:34px;border-radius:10px;overflow:hidden;display:block;font-style:normal;flex:none}
+.logo i img,.hlogo img{width:100%;height:100%;display:block}
 .logo small{display:block;color:var(--blue);font-size:11px;font-weight:700;letter-spacing:.04em}
 nav a{display:flex;align-items:center;gap:16px;padding:13px 24px;color:var(--sub);text-decoration:none;font-weight:600;font-size:14px;position:relative;transition:color .15s}
 nav a svg{width:20px;height:20px;flex:none;fill:currentColor}
@@ -141,6 +142,7 @@ h1 .t-sp{display:none}
 @media(min-width:861px){.sheet{align-items:center}.sheet-body{border-radius:22px}}
 .sheet-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:18px;font-weight:800}
 .sheet-h button{border:0;background:var(--bg);border-radius:999px;padding:6px 14px;font-weight:700;color:var(--sub)}
+.guide-link{display:inline-block;margin-top:10px;font-size:13px;font-weight:700;color:var(--blue);text-decoration:none}
 .sheet .hint{font-size:13px;color:var(--sub);margin:4px 0 12px}
 .btn.wide{width:100%;justify-content:center}
 .sheet details{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
@@ -227,7 +229,7 @@ footer{color:var(--sub);font-size:11px;text-align:center;padding:10px 0 30px}
   nav a.on::before{display:none}
   /* ヘッダー：タイトル1行 */
   header{padding:calc(10px + env(safe-area-inset-top)) 14px 10px;gap:10px;flex-wrap:wrap}
-  .hlogo{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--blue),var(--sky));color:#fff;font-style:normal;font-size:17px;flex:none}
+  .hlogo{display:block;width:32px;height:32px;border-radius:9px;overflow:hidden;font-style:normal;flex:none}
   header h1{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
   h1 .t-pc{display:none}h1 .t-sp{display:inline}
   .spacer,.last,.avatar,#exportBtn{display:none}
@@ -265,7 +267,7 @@ footer{color:var(--sub);font-size:11px;text-align:center;padding:10px 0 30px}
 <body>
 <div class="app">
 <aside>
-  <div class="logo"><i><svg viewBox="0 0 512 512" width="20" height="20" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="32" stroke-linecap="round"><path d="M176 150c-24 28 24 48 0 78M256 130c-24 28 24 48 0 78M336 150c-24 28 24 48 0 78"/></g><path d="M130 290h252c0 62-50 100-126 100s-126-38-126-100z" fill="#fff"/></svg></i><div>サウナイキタイ<small>ANALYTICS</small></div></div>
+  <div class="logo"><i><img src="icon-192.png" alt="" width="34" height="34"></i><div>サウナイキタイ<small>Analytics</small></div></div>
   <nav id="nav">
     <a href="#overview" class="on"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z"/></svg><span>ホーム</span></a>
     <a href="#yearly"><svg viewBox="0 0 24 24"><path d="M4 20h16v2H4zM5 10h3v9H5zm5-6h3v15h-3zm5 8h3v7h-3z"/></svg><span>年別</span></a>
@@ -278,7 +280,7 @@ footer{color:var(--sub);font-size:11px;text-align:center;padding:10px 0 30px}
 
 <div class="main">
 <header>
-  <i class="hlogo"><svg viewBox="0 0 512 512" width="20" height="20" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="32" stroke-linecap="round"><path d="M176 150c-24 28 24 48 0 78M256 130c-24 28 24 48 0 78M336 150c-24 28 24 48 0 78"/></g><path d="M130 290h252c0 62-50 100-126 100s-126-38-126-100z" fill="#fff"/></svg></i><h1><span class="t-pc">ダッシュボード</span><span class="t-sp">サウナイキタイ ANALYTICS</span></h1>
+  <i class="hlogo"><img src="icon-192.png" alt="" width="32" height="32"></i><h1><span class="t-pc">ダッシュボード</span><span class="t-sp">サウナイキタイ Analytics</span></h1>
   <div class="spacer"></div>
   <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" placeholder="施設名で絞り込み"></label>
   <div class="last" id="last"></div>
@@ -333,7 +335,7 @@ footer{color:var(--sub);font-size:11px;text-align:center;padding:10px 0 30px}
     <div class="card"><h2>平均・その他</h2><div class="sgrid" id="statgrid"></div></div>
   </div>
   <div id="filler"></div>
-  <footer>サウナイキタイ ANALYTICS</footer>
+  <footer>サウナイキタイ Analytics</footer>
 </div>
 </div>
 </div>
@@ -345,6 +347,7 @@ footer{color:var(--sub);font-size:11px;text-align:center;padding:10px 0 30px}
     <p class="hint">サウナイキタイの自分のページ（Safariなど）で、ブックマーク「サ活を読み取る」を押して「コピー」してから、下のボタンを押します。</p>
     <button class="btn wide" id="pasteBtn">コピーした内容を貼り付けて更新</button>
     <div class="hint" style="margin-top:8px">iPhoneでは、ボタンを押すと「貼り付け」と書かれた小さな表示が出ることがあります。それを押してください。</div>
+    <a class="guide-link" href="guide.html">画像つきの手順を見る ›</a>
     <div id="pasteFallback" hidden>
       <div class="hint" style="margin-top:10px">自動で貼り付けできませんでした。下の欄に貼り付けてください。</div>
       <textarea id="pasteArea" placeholder="ここに貼り付け"></textarea>
@@ -613,7 +616,7 @@ async function load() {
   else if (!state.checkins.length) {
     setBanner(mode === 'server'
       ? 'まだデータがありません。保存したHTMLを <code>data/import</code> に入れて、右上の「取り込む」を押してください。'
-      : 'まだデータがありません。右上の「データを更新」から、サウナイキタイのページを読み取って追加するか、Macで書き出した <b>sauna-data.json</b> を読み込んでください。<br><a href="?demo=1">デモ画面を見る</a>');
+      : 'まだデータがありません。右上の「データを更新」から、サウナイキタイのページを読み取って追加するか、Macで書き出した <b>sauna-data.json</b> を読み込んでください。<br><a href="guide.html">データの追加の仕方（画像つき）</a> ・ <a href="?demo=1">デモ画面を見る</a>');
   }
   ['#fyear', '#pyear', '#dyear'].forEach((x) => yearOptions($(x)));
   renderAll();
@@ -653,7 +656,7 @@ $('#file').onchange = async (e) => {
   if (!f) return;
   try {
     const d = JSON.parse(await f.text());
-    if (d.format !== 'sauna-ikitai-analytics' || !Array.isArray(d.checkins)) throw new Error('サウナイキタイ ANALYTICS の書き出しファイルではありません');
+    if (d.format !== 'sauna-ikitai-analytics' || !Array.isArray(d.checkins)) throw new Error('サウナイキタイ Analytics の書き出しファイルではありません');
     const data = {
       format: d.format, version: d.version || 1, exportedAt: d.exportedAt || new Date().toISOString(), userId: d.userId || '', profile: d.profile || null,
       checkins: d.checkins.map((c) => ({ id: String(c.id), date: c.date || null, facilityId: c.facilityId || null, facilityName: c.facilityName || '', prefecture: c.prefecture || null })),
@@ -759,7 +762,7 @@ $('#backupBtn').onclick = async () => {
   const file = new File([JSON.stringify({ ...d, backedUpAt: new Date().toISOString() })], name, { type: 'application/json' });
   try {
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], title: 'サウナイキタイ ANALYTICS バックアップ' });
+      await navigator.share({ files: [file], title: 'サウナイキタイ Analytics バックアップ' });
       return showPv(`バックアップを書き出しました（${d.checkins.length} 件）。「"ファイル"に保存」を選ぶと、iCloud Driveなどに残せます。`);
     }
   } catch (e) { if (e && e.name === 'AbortError') return; }
