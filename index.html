@@ -262,7 +262,7 @@ footer{color:var(--sub);font-size:11px;text-align:center;padding:10px 0 30px}
 <body>
 <div class="app">
 <aside>
-  <div class="logo"><i>♨</i><div>サウナイキタイ<small>ANALYTICS</small></div></div>
+  <div class="logo"><i><svg viewBox="0 0 512 512" width="20" height="20" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="32" stroke-linecap="round"><path d="M176 150c-24 28 24 48 0 78M256 130c-24 28 24 48 0 78M336 150c-24 28 24 48 0 78"/></g><path d="M130 290h252c0 62-50 100-126 100s-126-38-126-100z" fill="#fff"/></svg></i><div>サウナイキタイ<small>ANALYTICS</small></div></div>
   <nav id="nav">
     <a href="#overview" class="on"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z"/></svg><span>ホーム</span></a>
     <a href="#yearly"><svg viewBox="0 0 24 24"><path d="M4 20h16v2H4zM5 10h3v9H5zm5-6h3v15h-3zm5 8h3v7h-3z"/></svg><span>年別</span></a>
@@ -275,7 +275,7 @@ footer{color:var(--sub);font-size:11px;text-align:center;padding:10px 0 30px}
 
 <div class="main">
 <header>
-  <i class="hlogo">♨</i><h1><span class="t-pc">ダッシュボード</span><span class="t-sp">サウナイキタイ ANALYTICS</span></h1>
+  <i class="hlogo"><svg viewBox="0 0 512 512" width="20" height="20" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="32" stroke-linecap="round"><path d="M176 150c-24 28 24 48 0 78M256 130c-24 28 24 48 0 78M336 150c-24 28 24 48 0 78"/></g><path d="M130 290h252c0 62-50 100-126 100s-126-38-126-100z" fill="#fff"/></svg></i><h1><span class="t-pc">ダッシュボード</span><span class="t-sp">サウナイキタイ ANALYTICS</span></h1>
   <div class="spacer"></div>
   <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" placeholder="施設名で絞り込み"></label>
   <div class="last" id="last"></div>
@@ -359,9 +359,10 @@ footer{color:var(--sub);font-size:11px;text-align:center;padding:10px 0 30px}
       <div class="hint" id="bmMsg"></div>
     </details>
     <details>
-      <summary>ファイルから読み込む</summary>
-      <div class="hint">Macで書き出した <b>sauna-data.json</b>（全データを置き換え）、または保存したページのHTML（追加）を選べます。</div>
-      <div class="row-btns"><button class="btn ghost" id="pickJson">書き出しファイル（JSON）</button><button class="btn ghost" id="pickHtml">保存したページ（HTML）</button></div>
+      <summary>バックアップ・ファイルの読み込み</summary>
+      <div class="hint"><b>バックアップを書き出す</b>と、いまのデータを1つのファイル（JSON）に保存できます。iCloud Driveなどに置いておけば、アプリを消してしまっても戻せます。読み込みは、全データを置き換えます。</div>
+      <div class="row-btns"><button class="btn" id="backupBtn">バックアップを書き出す</button></div>
+      <div class="row-btns"><button class="btn ghost" id="pickJson">バックアップを読み込む（JSON）</button><button class="btn ghost" id="pickHtml">保存したページ（HTML）から追加</button></div>
       <input type="file" id="fileHtml" accept=".html,.htm,text/html" multiple hidden>
     </details>
   </div>
@@ -671,7 +672,7 @@ const normCard = (c) => ({ id: String(c.id), date: c.date || null, facilityId: c
 function parseUpdateText(text) {
   let d; try { d = JSON.parse(text); } catch { throw new Error('読み取れない内容です。サウナイキタイで「サ活を読み取る」を押し、「コピー」してから貼り付けてください。'); }
   if (d.format !== 'sauna-ikitai-analytics-update' || !Array.isArray(d.cards)) throw new Error('「サ活を読み取る」でコピーした内容ではありません。');
-  return { userId: d.userId || '', profile: d.profile || null, cards: d.cards.map(normCard) };
+  return { userId: d.userId || '', profile: d.profile || null, extractedAt: d.extractedAt || null, cards: d.cards.map(normCard) };
 }
 async function currentData() { return (await kvGet('data')) || { format: 'sauna-ikitai-analytics', version: 1, exportedAt: null, userId: '', profile: null, checkins: [] }; }
 const showPv = (html, err) => { $('#preview').innerHTML = `<div class="pv ${err ? 'err' : ''}">${html}</div>`; };
@@ -686,10 +687,15 @@ async function previewUpdate(up) {
   const skipped = up.cards.length - valid.length;
   const fill = valid.filter((c) => have.has(c.id) && !have.get(c.id).prefecture && c.prefecture).length;
   pending = up;
-  if (!fresh.length && !fill) return showPv(`新しいサ活はありません（読み取り ${up.cards.length} 件はすべて登録済み）。` + (skipped ? `<br>日付や施設名を読み取れなかった ${skipped} 件があります。` : ''));
+  const ds = valid.map((c) => c.date).sort();
+  const age = up.extractedAt ? Math.max(0, Math.round((Date.now() - new Date(up.extractedAt)) / 60000)) : null;
+  const ageText = age == null ? '' : age < 1 ? '（いまコピー）' : age < 60 ? `（${age}分前にコピー）` : `（${Math.floor(age / 60)}時間前にコピー）`;
+  const rangeLine = ds.length ? `<div style="font-size:12px;color:var(--sub);margin-top:6px">コピーした内容: ${dispDate(ds[0])} 〜 ${dispDate(ds.at(-1))} ${ageText}</div>` : '';
+  if (!fresh.length && !fill) return showPv(`新しいサ活はありません（読み取り ${up.cards.length} 件はすべて登録済み）。` + (skipped ? `<br>日付や施設名を読み取れなかった ${skipped} 件があります。` : '') + rangeLine
+    + `<div style="font-size:12px;margin-top:8px">次のページを読み取ったのにこの表示になるときは、サイトで「サ活を読み取る」→ <b>「コピー」</b>の順に押せていない可能性があります（以前コピーした内容が残っています）。</div>`);
   const list = fresh.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5)
     .map((c) => `<li>${dispDate(c.date)} ${esc(c.facilityName)} <small>${esc(c.prefecture || '地域不明')}</small></li>`).join('');
-  showPv(`<b>新しいサ活 ${fresh.length} 件</b>（登録済み ${valid.length - fresh.length} 件` + (skipped ? ` / 読み取れず ${skipped} 件` : '') + `）<ul>${list}</ul>${fresh.length > 5 ? '<small>ほか…</small>' : ''}
+  showPv(`<b>新しいサ活 ${fresh.length} 件</b>（登録済み ${valid.length - fresh.length} 件` + (skipped ? ` / 読み取れず ${skipped} 件` : '') + `）${rangeLine}<ul>${list}</ul>${fresh.length > 5 ? '<small>ほか…</small>' : ''}
     <div class="row-btns"><button class="btn" id="commitBtn">追加する</button><button class="btn ghost" id="cancelBtn">キャンセル</button></div>`);
   $('#commitBtn').onclick = commitUpdate; $('#cancelBtn').onclick = () => { pending = null; $('#preview').innerHTML = ''; };
 }
@@ -735,6 +741,21 @@ $('#copyBm').onclick = async () => {
   catch { $('#bmMsg').innerHTML = '自動でコピーできませんでした。下のコードを長押ししてコピーしてください。<textarea readonly>' + esc(code) + '</textarea>'; }
 };
 
+$('#backupBtn').onclick = async () => {
+  const d = await kvGet('data');
+  if (!d || !d.checkins || !d.checkins.length) return showPv('バックアップするデータがありません。', true);
+  const name = `sauna-data-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}.json`;
+  const file = new File([JSON.stringify({ ...d, backedUpAt: new Date().toISOString() })], name, { type: 'application/json' });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: 'サウナイキタイ ANALYTICS バックアップ' });
+      return showPv(`バックアップを書き出しました（${d.checkins.length} 件）。「"ファイル"に保存」を選ぶと、iCloud Driveなどに残せます。`);
+    }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  showPv(`バックアップファイルをダウンロードしました（${d.checkins.length} 件）。`);
+};
 $('#pickJson').onclick = () => { closeSheet(); $('#file').click(); };
 $('#pickHtml').onclick = () => $('#fileHtml').click();
 $('#fileHtml').onchange = async (e) => {
