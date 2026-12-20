@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>サウナイキタイ ANALYTICS</title>
+<meta name="theme-color" content="#2b3cf0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="サウナイキタイ ANALYTICS">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{
+  --blue:#2b3cf0; --blue-d:#1b25c9; --blue-l:#eef0ff; --sky:#3b82f6;
+  --mint:#2fd1b0; --ink:#1f2a44; --sub:#8a94ab; --line:#edf0f6; --bg:#f4f6fb; --white:#fff;
+  --shadow:0 4px 24px rgba(43,60,240,.06);
+}
+*{box-sizing:border-box}
+:root{--hh:74px}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--hh) + 16px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",Meiryo,sans-serif;line-height:1.55}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+
+/* ---- サイドバー ---- */
+aside{background:var(--white);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;padding:24px 0;display:flex;flex-direction:column}
+.logo{display:flex;align-items:center;gap:10px;padding:0 24px 28px;font-weight:800;font-size:15px;line-height:1.25;color:var(--ink)}
+.logo i{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--blue),var(--sky));display:grid;place-items:center;color:#fff;font-style:normal;font-size:18px;flex:none}
+.logo small{display:block;color:var(--blue);font-size:11px;font-weight:700;letter-spacing:.04em}
+nav a{display:flex;align-items:center;gap:16px;padding:13px 24px;color:var(--sub);text-decoration:none;font-weight:600;font-size:14px;position:relative;transition:color .15s}
+nav a svg{width:20px;height:20px;flex:none;fill:currentColor}
+nav a:hover{color:var(--blue)}
+nav a.on{color:var(--blue)}
+nav a.on::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:5px;border-radius:0 6px 6px 0;background:var(--blue)}
+.side-foot{margin-top:auto;padding:0 20px;font-size:11px;color:var(--sub)}
+
+/* ---- ヘッダー ---- */
+.main{min-width:0}
+header{background:var(--white);display:flex;align-items:center;gap:14px;padding:16px 32px;position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line)}
+header h1{font-size:22px;margin:0;font-weight:800}
+.spacer{flex:1}
+.search{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:999px;padding:0 16px;height:42px;width:280px;color:var(--sub)}
+.search input{border:0;background:transparent;outline:0;width:100%;color:var(--ink);font-size:13px}
+.search svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;flex:none}
+.last{font-size:12px;color:var(--sub);text-align:right;line-height:1.3}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:999px;padding:0 22px;height:42px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 16px rgba(43,60,240,.25)}
+.btn:hover{background:var(--blue-d)}
+[hidden]{display:none!important}
+a.btn{text-decoration:none}
+.btn.ghost{background:var(--white);color:var(--blue);box-shadow:none;border:1px solid #d9ddff}
+.btn.ghost:hover{background:var(--blue-l)}
+.btn.ghost svg{stroke:var(--blue)}
+.btn:disabled{background:#a9b1f7;box-shadow:none;cursor:default}
+.btn svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2.2}
+.btn.spin svg{animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.avatar{overflow:hidden;width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--mint),var(--sky));color:#fff;display:grid;place-items:center;font-weight:800;font-size:12px;flex:none}
+
+/* ---- コンテンツ ---- */
+.content{padding:28px 32px 60px;max-width:1280px}
+.banner{background:var(--blue-l);color:var(--blue-d);border-radius:16px;padding:12px 18px;font-size:13px;margin-bottom:20px}
+.banner.err{background:#fff0f0;color:#c0392b}
+.progress{height:6px;background:#d9ddff;border-radius:3px;overflow:hidden;margin-top:8px}
+.progress>div{height:100%;background:var(--blue);width:0;transition:width .3s}
+.row{display:grid;gap:24px;margin-bottom:28px}
+.r2{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.r3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+h2{font-size:17px;font-weight:700;margin:0 0 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h2 .push{margin-left:auto}
+.card{background:var(--white);border-radius:22px;padding:22px 24px;box-shadow:var(--shadow)}
+.sel{border:0;background:var(--bg);border-radius:999px;padding:7px 14px;font-size:12px;color:var(--ink);font-weight:600;outline:0}
+.seg{display:inline-flex;background:var(--bg);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;border-radius:999px;padding:5px 12px;font-size:12px;color:var(--sub);font-weight:600}
+.seg button.on{background:var(--white);color:var(--blue);box-shadow:0 2px 8px rgba(31,42,68,.08)}
+
+/* カード風KPI */
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.hlogo{display:none}
+h1 .t-sp{display:none}
+.kcard{border-radius:22px;background:var(--white);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;min-height:180px}
+.kcard .top{padding:20px 22px 14px;flex:1}
+.kcard .l{font-size:12px;color:var(--sub)}
+.kcard .v{font-size:30px;font-weight:800;line-height:1.25}
+.kcard .v small{font-size:13px;font-weight:600;margin-left:3px;color:var(--sub)}
+.kcard .meta{display:flex;gap:28px;margin-top:16px;font-size:11px;color:var(--sub)}
+.kcard .meta b{display:block;color:var(--ink);font-size:13px;margin-top:1px}
+.kcard .bot{border-top:1px solid var(--line);padding:14px 22px;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;color:var(--sub)}
+.kcard.hero{background:linear-gradient(135deg,#4a3cf2 0%,#2b2fe0 55%,#1d1fc4 100%);color:#fff}
+.kcard.hero .l,.kcard.hero .v small,.kcard.hero .meta{color:rgba(255,255,255,.75)}
+.kcard.hero .meta b{color:#fff}
+.kcard.hero .bot{background:rgba(255,255,255,.1);border-top:0;color:#fff}
+
+/* 最近のサ活 */
+.recent{list-style:none;margin:0;padding:0}
+.recent li{display:flex;align-items:center;gap:14px;padding:11px 0}
+.recent .ic{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:20px;flex:none}
+.recent .tx{min-width:0;flex:1}
+.recent .tx b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recent .tx span{font-size:12px;color:var(--sub)}
+.recent .pf{font-size:12px;font-weight:700;color:var(--blue);background:var(--blue-l);border-radius:999px;padding:3px 10px;white-space:nowrap}
+
+/* 年別グループ棒グラフ */
+.legend{display:flex;gap:18px;font-size:12px;color:var(--sub);margin-left:auto;font-weight:500}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+#yearly>.card:first-child{display:flex;flex-direction:column}
+.chart{display:flex;flex:1;min-height:250px;margin-top:6px}
+.yax{display:flex;flex-direction:column-reverse;justify-content:space-between;font-size:11px;color:var(--sub);padding-right:12px;text-align:right;padding-bottom:26px}
+.plot{flex:1;position:relative;overflow-x:auto}
+.plot-in{position:relative;height:100%;min-width:100%;display:flex}
+.grid{position:absolute;left:0;right:0;top:0;bottom:26px;display:flex;flex-direction:column-reverse;justify-content:space-between;pointer-events:none}
+.grid i{border-top:1px dashed #e8ecf4;height:0}
+.grp{flex:1;min-width:64px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
+.grp .bars{display:flex;align-items:flex-end;gap:7px;height:calc(100% - 26px);width:100%;justify-content:center}
+.grp .b{width:14px;border-radius:8px;min-height:3px;transition:height .4s;position:relative}
+.grp .b.a{background:linear-gradient(#2b2fe0,#1d1fc4)}
+.grp .b.t{background:var(--mint)}
+.grp .b:hover::after{content:attr(data-v);position:absolute;top:-24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:11px;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.grp .x{font-size:11px;color:var(--sub);height:26px;line-height:26px;white-space:nowrap}
+
+/* ドーナツ */
+.donut-wrap{display:flex;flex-direction:column;align-items:center;gap:14px}
+.donut{position:relative;width:180px;height:180px}
+.donut svg{transform:rotate(-90deg)}
+.donut .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:11px;color:var(--sub)}
+.donut .c b{display:block;font-size:24px;color:var(--ink);line-height:1.1}
+.dl{width:100%;font-size:12px}
+.dl div{display:flex;align-items:center;gap:8px;padding:4px 0}
+.dl i{width:10px;height:10px;border-radius:50%;flex:none}
+.dl span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dl b{font-weight:700}
+
+/* 更新シート */
+.sheet{position:fixed;inset:0;z-index:100;display:flex;align-items:flex-end;justify-content:center}
+.sheet-bg{position:absolute;inset:0;background:rgba(20,30,60,.45)}
+.sheet-body{position:relative;background:#fff;border-radius:22px 22px 0 0;width:100%;max-width:560px;max-height:88vh;overflow:auto;padding:18px 18px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(20,30,60,.2)}
+@media(min-width:861px){.sheet{align-items:center}.sheet-body{border-radius:22px}}
+.sheet-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:18px;font-weight:800}
+.sheet-h button{border:0;background:var(--bg);border-radius:999px;padding:6px 14px;font-weight:700;color:var(--sub)}
+.sheet .hint{font-size:13px;color:var(--sub);margin:4px 0 12px}
+.btn.wide{width:100%;justify-content:center}
+.sheet details{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+.sheet summary{font-weight:700;cursor:pointer;padding:2px 0}
+.sheet ol{padding-left:20px;font-size:13px;color:var(--ink);margin:10px 0}
+.sheet ol li{margin:4px 0}
+.sheet textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:12px;padding:10px;font:12px/1.4 ui-monospace,Menlo,monospace;margin-top:8px}
+.sheet .row-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sheet .row-btns .btn{height:38px;font-size:13px;padding:0 16px}
+.pv{background:var(--blue-l);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:14px}
+.pv.err{background:#fff0f0;color:#b42318}
+.pv ul{margin:8px 0 0;padding:0;list-style:none;font-size:13px}
+.pv li{padding:2px 0}
+.pv li small{color:var(--sub)}
+
+/* リピート率ドーナツ */
+.rep-top{display:flex;align-items:center;justify-content:center;gap:12px}
+.rep-side{display:flex;flex-direction:column;align-items:flex-start;gap:2px;font-size:12px;color:var(--sub);min-width:56px}
+.rep-side i{width:10px;height:10px;border-radius:50%}
+.rep-side b{font-size:20px;color:var(--ink);line-height:1.2}
+.rdonut{position:relative;width:150px;height:150px;flex:none}
+.rdonut svg{transform:rotate(-90deg);display:block}
+.rdonut .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:11px;font-weight:600;color:var(--sub)}
+.rdonut .c b{display:block;font-size:24px;font-weight:800;color:var(--ink);line-height:1.1}   /* 都道府県の割合の円(.donut .c b)と同じサイズ */
+.rep-bot .lab{font-size:12px;color:var(--sub);margin-bottom:4px}
+.rep-bot{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.rep-bot .big{font-size:34px;font-weight:800;line-height:1}
+.rep-bot .big small{font-size:13px;color:var(--sub);font-weight:600;margin-left:3px}
+.rep-legend{font-size:12px;color:var(--sub);flex:1;max-width:190px}
+.rep-legend div{display:flex;align-items:center;gap:8px;padding:3px 0}
+.rep-legend i{width:10px;height:10px;border-radius:50%;flex:none}
+.rep-legend span{flex:1}
+.rep-legend b{color:var(--ink);font-size:15px}
+.rep-legend b small{font-size:11px;color:var(--sub);margin-left:2px;font-weight:600}
+
+/* ランキング */
+.rank{list-style:none;margin:0;padding:0}
+.rank li{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:10px;padding:9px 0}
+.rank .no{width:30px;height:30px;border-radius:50%;background:var(--bg);color:var(--sub);display:grid;place-items:center;font-weight:800;font-size:12px}
+.rank li:nth-child(-n+3) .no{background:var(--blue);color:#fff}
+.rank .nm{min-width:0}
+.rank .nm .t{display:flex;align-items:baseline;gap:8px;min-width:0}
+.rank .nm .rg{flex:none;font-size:11px;color:var(--sub);font-weight:500;white-space:nowrap}
+.rank .nm b{min-width:0;display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank .nm i{display:block;height:6px;background:var(--bg);border-radius:3px;margin-top:5px}
+.rank .nm i span{display:block;height:100%;background:linear-gradient(90deg,var(--sky),var(--blue));border-radius:3px}
+.rank .ct{font-weight:800;color:var(--blue);font-size:16px}
+.rank .ct small{color:var(--sub);font-weight:500;font-size:11px;margin-left:2px}
+.more{margin-top:8px;background:var(--blue-l);color:var(--blue);border:0;border-radius:999px;padding:7px 16px;font-size:12px;font-weight:700}
+
+/* 縦棒(月・曜日) */
+.mini{display:flex;align-items:flex-end;gap:8px;height:170px;margin-top:8px}
+.mini .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.mini .n{font-size:11px;font-weight:700;margin-bottom:3px;color:var(--sub)}
+.mini .bar{width:100%;max-width:30px;border-radius:10px;background:#e9ecf8;min-height:4px}
+.mini .c.hi .bar{background:var(--mint)}
+.mini .c.hi .n{color:var(--ink)}
+.mini .x{font-size:11px;color:var(--sub);margin-top:6px;white-space:nowrap}
+
+#stats{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:24px 24px}
+.si .l{font-size:13px;color:var(--sub);font-weight:600}
+.si .v{font-size:30px;font-weight:800;line-height:1.25;color:var(--ink);white-space:nowrap}
+.si .v small{font-size:14px;font-weight:600;color:var(--sub);margin-left:3px}
+.si.txt .v{font-size:20px;padding-top:6px}
+.stats{width:100%;border-collapse:collapse;font-size:14px}
+.stats td{padding:12px 4px;border-bottom:1px solid var(--line)}
+.stats td:last-child{text-align:right;font-weight:700;color:var(--blue)}
+.stats tr:last-child td{border-bottom:0}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
+.empty{color:var(--sub);font-size:13px;padding:14px 0}
+footer{color:var(--sub);font-size:11px;text-align:center;padding:10px 0 30px}
+
+@media(max-width:1100px){.r2{grid-template-columns:1fr}}
+@media(max-width:860px){
+  .app{display:block}
+  body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+  /* 下部タブ */
+  aside{position:fixed;left:0;right:0;bottom:0;top:auto;height:auto;z-index:30;padding:0 0 env(safe-area-inset-bottom);border-right:0;border-top:1px solid var(--line);flex-direction:row;box-shadow:0 -4px 20px rgba(31,42,68,.06)}
+  aside .logo,.side-foot{display:none}
+  nav{display:flex;width:100%}
+  nav a{flex:1;flex-direction:column;gap:3px;padding:9px 2px 8px;font-size:10px;justify-content:center;align-items:center;min-width:0}
+  nav a span{white-space:nowrap}
+  nav a.on::before{display:none}
+  /* ヘッダー：タイトル1行 */
+  header{padding:calc(10px + env(safe-area-inset-top)) 14px 10px;gap:10px;flex-wrap:wrap}
+  .hlogo{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--blue),var(--sky));color:#fff;font-style:normal;font-size:17px;flex:none}
+  header h1{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+  h1 .t-pc{display:none}h1 .t-sp{display:inline}
+  .spacer,.last,.avatar,#exportBtn{display:none}
+  header .btn{width:42px;padding:0;justify-content:center}
+  header .btn .lbl{display:none}
+  .search{width:100%;order:5;height:38px}
+  .content{padding:16px 14px 24px}
+  .row{gap:16px;margin-bottom:20px}
+  .r2,.r3,#stats{grid-template-columns:1fr}
+  .sgrid{grid-template-columns:1fr 1fr;gap:18px 14px}
+  .si .v{font-size:26px}
+  .si.txt .v{font-size:18px}
+  .card{padding:18px 16px;border-radius:20px}
+  .cards{grid-template-columns:1fr 1fr;gap:12px}
+  .kcard.hero{grid-column:1 / -1}
+  .kcard{min-height:0}
+  .kcard .top{padding:16px 16px 12px}
+  .kcard .v{font-size:26px}
+  .kcard .bot{padding:11px 16px;font-size:12px}
+  .kcard .meta{margin-top:10px;gap:20px}
+    .kcard .meta b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .mini{gap:4px}
+  .mini .x{font-size:10px;letter-spacing:-.02em}
+  .mini .n{font-size:10px}
+  .chart{height:220px}
+  .grp{min-width:54px}
+  h2 .legend{margin-left:0;width:100%}
+  footer{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="logo"><i>♨</i><div>サウナイキタイ<small>ANALYTICS</small></div></div>
+  <nav id="nav">
+    <a href="#overview" class="on"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z"/></svg><span>ホーム</span></a>
+    <a href="#yearly"><svg viewBox="0 0 24 24"><path d="M4 20h16v2H4zM5 10h3v9H5zm5-6h3v15h-3zm5 8h3v7h-3z"/></svg><span>年別</span></a>
+    <a href="#ranking"><svg viewBox="0 0 24 24"><path d="M7 3h10v2h3v3c0 2.2-1.6 4-3.7 4.4A5 5 0 0 1 13 15.9V18h3v3H8v-3h3v-2.1A5 5 0 0 1 7.7 12.400C5.600 12 4 10.200 4 8V5h3zm-1 4v1c0 .9.500 1.600 1.200 2A5 5 0 0 1 7 9V7zm12 0h-1v2c0 .7 0 1.400-.2 2 .7-.4 1.200-1.100 1.200-2z"/></svg><span>ランキング</span></a>
+    <a href="#pattern"><svg viewBox="0 0 24 24"><path d="M7 2h2v2h6V2h2v2h3v18H4V4h3zm11 8H6v10h12z"/></svg><span>月・曜日</span></a>
+    <a href="#stats"><svg viewBox="0 0 24 24"><path d="M3 3h2v16h16v2H3zm4 10 4-4 3 3 5-6 1.500 1.300L14 15l-3-3-3.500 3.500z"/></svg><span>統計</span></a>
+  </nav>
+  <div class="side-foot">個人利用向けの非公式ツールです。<br>サウナイキタイ公式とは関係ありません。</div>
+</aside>
+
+<div class="main">
+<header>
+  <i class="hlogo">♨</i><h1><span class="t-pc">ダッシュボード</span><span class="t-sp">サウナイキタイ ANALYTICS</span></h1>
+  <div class="spacer"></div>
+  <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" placeholder="施設名で絞り込み"></label>
+  <div class="last" id="last"></div>
+  <a class="btn ghost" id="exportBtn" href="api/export" download="sauna-data.json" hidden aria-label="iPhone用に書き出す"><svg viewBox="0 0 24 24" fill="none"><path d="M12 15V4m0 0-4 4m4-4 4 4M5 14v6h14v-6"/></svg><span class="lbl">iPhone用に書き出す</span></a>
+  <button class="btn" id="sync" aria-label="取り込み"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/></svg><span class="lbl">取り込む</span></button>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+  <div class="avatar" id="avatar">ID</div>
+</header>
+
+<div class="content">
+  <div id="banner"></div>
+
+  <div class="row" id="overview">
+    <div>
+      <h2>サマリー</h2>
+      <div class="cards" id="kcards"></div>
+    </div>
+  </div>
+
+  <div class="row r2" id="yearly">
+    <div class="card">
+      <h2>年ごとの訪問回数
+        <span class="legend"><span><i style="background:#2b2fe0"></i>訪問回数</span><span><i style="background:var(--mint)"></i>訪問施設数</span></span>
+      </h2>
+      <div class="chart"><div class="yax" id="yax"></div><div class="plot"><div class="plot-in" id="plot"></div></div></div>
+    </div>
+    <div class="card">
+      <h2>都道府県の割合<select class="sel push" id="dyear"></select></h2>
+      <div class="donut-wrap" id="donut"></div>
+    </div>
+  </div>
+
+  <div class="row r3" id="ranking">
+    <div class="card">
+      <h2>訪問施設ランキング<select class="sel push" id="fyear"></select></h2>
+      <ol class="rank" id="facRank"></ol><button class="more" id="facMore" hidden></button>
+    </div>
+    <div class="card">
+      <h2>訪問都道府県ランキング<select class="sel push" id="pyear"></select></h2>
+      <ol class="rank" id="prefRank"></ol><button class="more" id="prefMore" hidden></button>
+      <div class="empty" id="prefUnk"></div>
+    </div>
+  </div>
+
+  <div class="row r3" id="pattern">
+    <div class="card"><h2>月別の訪問回数</h2><div class="mini" id="monthly"></div></div>
+    <div class="card"><h2>曜日別の訪問回数</h2><div class="mini" id="weekday"></div></div>
+  </div>
+
+  <div class="row" id="stats">
+    <div class="card"><h2>行った施設数</h2><div id="repeat"></div></div>
+    <div class="card"><h2>平均・その他</h2><div class="sgrid" id="statgrid"></div></div>
+  </div>
+  <div id="filler"></div>
+  <footer>サウナイキタイ ANALYTICS</footer>
+</div>
+</div>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-bg" id="sheetBg"></div>
+  <div class="sheet-body" role="dialog" aria-label="データを更新">
+    <div class="sheet-h"><span>データを更新</span><button id="sheetClose">閉じる</button></div>
+    <p class="hint">サウナイキタイの自分のページ（Safariなど）で、ブックマーク「サ活を読み取る」を押して「コピー」してから、下のボタンを押します。</p>
+    <button class="btn wide" id="pasteBtn">コピーした内容を貼り付けて更新</button>
+    <div id="pasteFallback" hidden>
+      <div class="hint" style="margin-top:10px">自動で貼り付けできませんでした。下の欄に貼り付けてください。</div>
+      <textarea id="pasteArea" placeholder="ここに貼り付け"></textarea>
+      <div class="row-btns"><button class="btn" id="pasteGo">この内容を確認</button></div>
+    </div>
+    <div id="preview"></div>
+    <details>
+      <summary>ブックマークの作り方（最初の1回だけ）</summary>
+      <ol>
+        <li>下の「コードをコピー」を押します。</li>
+        <li>Safariで、サウナイキタイなど適当なページを開き、共有ボタン →「ブックマークを追加」で保存します。</li>
+        <li>ブックマーク一覧で、そのブックマークを編集します（長押し →「編集」）。名前を「サ活を読み取る」に、アドレスをコピーしたコードに置き換えます。</li>
+        <li>サウナイキタイの自分のサ活一覧ページを開き、そのブックマークを押します。</li>
+      </ol>
+      <div class="row-btns"><button class="btn ghost" id="copyBm">コードをコピー</button></div>
+      <div class="hint" id="bmMsg"></div>
+    </details>
+    <details>
+      <summary>ファイルから読み込む</summary>
+      <div class="hint">Macで書き出した <b>sauna-data.json</b>（全データを置き換え）、または保存したページのHTML（追加）を選べます。</div>
+      <div class="row-btns"><button class="btn ghost" id="pickJson">書き出しファイル（JSON）</button><button class="btn ghost" id="pickHtml">保存したページ（HTML）</button></div>
+      <input type="file" id="fileHtml" accept=".html,.htm,text/html" multiple hidden>
+    </details>
+  </div>
+</div>
+<script src="extract.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (n, d = 0) => n == null || isNaN(n) ? '-' : n.toLocaleString('ja-JP', { maximumFractionDigits: d, minimumFractionDigits: d });
+const avg = (a) => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+const PREF47 = new Set('北海道,青森県,岩手県,宮城県,秋田県,山形県,福島県,茨城県,栃木県,群馬県,埼玉県,千葉県,東京都,神奈川県,新潟県,富山県,石川県,福井県,山梨県,長野県,岐阜県,静岡県,愛知県,三重県,滋賀県,京都府,大阪府,兵庫県,奈良県,和歌山県,鳥取県,島根県,岡山県,広島県,山口県,徳島県,香川県,愛媛県,高知県,福岡県,佐賀県,長崎県,熊本県,大分県,宮崎県,鹿児島県,沖縄県'.split(','));
+const PALETTE = ['#2b2fe0', '#3b82f6', '#2fd1b0', '#f59e0b', '#ec4899', '#8b5cf6', '#c9d0e6'];   // 上位5 / 海外 / その他
+// 地域: 47都道府県以外の表記(シンガポール等)はすべて「海外」にまとめる。表記が無くても施設名にSingaporeがあれば海外
+const SG = /singapore|シンガポール|Joya Onsen Cafe/i;   // Joya Onsen Cafe もシンガポールの施設
+const regionOf = (c) => { const p = c.prefecture; if (PREF47.has(p)) return p; if (p) return '海外'; return SG.test(c.facilityName || '') ? '海外' : null; };
+const overseasName = (c) => { const p = c.prefecture; if (p && !PREF47.has(p) && p !== '海外') return p; return SG.test(c.facilityName || '') ? 'シンガポール' : null; };
+const PASTEL = [['#fff4d6', '#f5a524'], ['#e8ebff', '#2b3cf0'], ['#d9f7ef', '#12b58f']];
+
+let state = { checkins: [], demo: false, userId: '', meta: {} };
+let facLimit = 10, prefLimit = 10;
+
+/* ---- デモデータ ---- */
+function makeDemo() {
+  const fac = [['サウナ東京','東京都'],['湯屋 蒼','東京都'],['スパ・ブルー','神奈川県'],['北の湯','北海道'],['天然温泉 みずほ','埼玉県'],['SAUNA OSAKA','大阪府'],['湯処 京','京都府'],['ととのい屋','静岡県'],['水風呂の森','長野県'],['サウナ福岡','福岡県'],['SAUNA Singapore','シンガポール'],['潮騒の湯','千葉県'],['岩盤浴&サウナ 凪','愛知県']];
+  const out = []; let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 260; i++) {
+    const d = new Date(2021, 3, 1 + Math.floor(i * 5.2 + rnd() * 4));
+    if (d > new Date()) break;
+    const f = fac[Math.floor(Math.pow(rnd(), 1.8) * fac.length)];
+    const p = (n) => String(n).padStart(2, '0');
+    out.push({ id: String(1000 + i), date: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`, facilityName: f[0], facilityId: f[0], prefecture: f[1],
+      saunaTemp: 85 + Math.round(rnd() * 20), waterTemp: +(14 + rnd() * 6).toFixed(1) });
+  }
+  return out;
+}
+
+/* ---- 集計 ---- */
+const withDate = () => state.checkins.filter((c) => c.date);
+const calYear = (c) => +c.date.slice(0, 4);
+function countBy(list, key) {
+  const m = new Map();
+  for (const c of list) { const k = key(c); if (!k) continue; const e = m.get(k) || { key: k, n: 0, last: '' }; e.n++; if (c.date && c.date > e.last) e.last = c.date; m.set(k, e); }
+  return [...m.values()].sort((a, b) => b.n - a.n || (a.last < b.last ? 1 : -1));
+}
+const filterYear = (v) => v === 'all' ? state.checkins : state.checkins.filter((c) => c.date && calYear(c) === +v);
+const facKey = (c) => c.facilityId || c.facilityName;
+
+/* ---- 描画 ---- */
+function renderCards() {
+  const L = state.checkins, D = withDate();
+  const years = new Set(D.map(calYear));
+  const facs = new Set(L.map(facKey).filter(Boolean)).size;
+  const prefs = new Set(L.map((c) => c.prefecture).filter((x) => PREF47.has(x))).size;   // 海外は47に含めない
+  const thisYear = new Date().getFullYear();
+  const ty = D.filter((c) => calYear(c) === thisYear).length;
+  const days = new Set(D.map((c) => c.date)).size;
+  const topPref = countBy(L, regionOf)[0];
+  const topFac = countBy(L, (c) => c.facilityName)[0];
+  $('#kcards').innerHTML = `
+  <div class="kcard hero"><div class="top"><div class="l">総訪問数</div><div class="v">${fmt(L.length)}<small>回</small></div>
+    <div class="meta"><div>今年<b>${ty}回</b></div><div>年平均<b>${fmt(years.size ? D.length / years.size : null, 1)}回</b></div></div></div>
+    <div class="bot"><span>${days} 日サ活</span></div></div>
+  <div class="kcard"><div class="top"><div class="l">訪問施設数</div><div class="v">${fmt(facs)}<small>施設</small></div>
+    <div class="meta"><div>最多訪問<b>${topFac ? esc(topFac.key.slice(0, 10)) : '-'}</b></div></div></div>
+    <div class="bot"><span>${topFac ? topFac.n + '回訪問' : ''}</span></div></div>
+  <div class="kcard"><div class="top"><div class="l">訪問都道府県</div><div class="v">${fmt(prefs)}<small>/ 47</small></div>
+    <div class="meta"><div>最多<b>${topPref ? esc(topPref.key) : '-'}</b></div></div></div>
+    <div class="bot"><span>制覇率 ${fmt(prefs / 47 * 100, 0)}%</span></div></div>`;
+}
+
+function niceMax(v) { const steps = [1, 2, 5, 10, 20, 25, 50, 100, 200, 500]; for (const s of steps) if (v <= s * 5) return s * 5; return Math.ceil(v / 100) * 100; }
+function renderYearly() {
+  const D = withDate();
+  if (!D.length) { $('#plot').innerHTML = '<div class="empty">データがありません</div>'; $('#yax').innerHTML = ''; return; }
+  const v = new Map(), f = new Map();
+  D.forEach((c) => { const y = calYear(c); v.set(y, (v.get(y) || 0) + 1); if (!f.has(y)) f.set(y, new Set()); f.get(y).add(facKey(c)); });
+  const ys = [...v.keys()]; const lo = Math.min(...ys), hi = Math.max(...ys);
+  const max = niceMax(Math.max(...v.values())); const step = max / 5;
+  $('#yax').innerHTML = Array.from({ length: 6 }, (_, i) => `<span>${i * step}</span>`).join('');
+  let html = '<div class="grid">' + Array.from({ length: 6 }, () => '<i></i>').join('') + '</div>';
+  for (let y = lo; y <= hi; y++) {
+    const a = v.get(y) || 0, t = f.get(y)?.size || 0;
+    html += `<div class="grp"><div class="bars"><div class="b a" data-v="${a}回" style="height:${a / max * 100}%"></div><div class="b t" data-v="${t}施設" style="height:${t / max * 100}%"></div></div><div class="x">${y}</div></div>`;
+  }
+  $('#plot').innerHTML = html;
+}
+
+function yearOptions(sel) {
+  const ys = [...new Set(withDate().map(calYear))].sort((a, b) => b - a);
+  sel.innerHTML = '<option value="all">全期間</option>' + ys.map((y) => `<option value="${y}">${y}年</option>`).join('');
+}
+
+function renderDonut() {
+  const list = filterYear($('#dyear').value);
+  const rows = countBy(list, regionOf);
+  const total = rows.reduce((a, r) => a + r.n, 0);
+  if (!total) { $('#donut').innerHTML = '<div class="empty">データがありません</div>'; return; }
+  const prefs = rows.filter((r) => r.key !== '海外'), ov = rows.find((r) => r.key === '海外');
+  const rest = prefs.slice(5).reduce((a, r) => a + r.n, 0);
+  const segs = prefs.slice(0, 5).map((r, i) => ({ name: r.key, sub: '', n: r.n, color: PALETTE[i] }));
+  if (ov) {   // 海外は常に独立した枠（シンガポール等を含む）
+    const names = [...new Set(list.filter((c) => regionOf(c) === '海外').map(overseasName).filter(Boolean))];
+    segs.push({ name: '海外', sub: names.length ? `（${names.slice(0, 2).join('・')}）` : '', n: ov.n, color: PALETTE[5] });
+  }
+  if (rest) segs.push({ name: 'その他', sub: '', n: rest, color: PALETTE[6] });
+  const R = 70, C = 2 * Math.PI * R; let off = 0, arcs = '';
+  segs.forEach((g) => { const len = g.n / total * C; arcs += `<circle r="${R}" cx="90" cy="90" fill="none" stroke="${g.color}" stroke-width="26" stroke-dasharray="${Math.max(len - 2, 2.5)} ${C}" stroke-dashoffset="${-off}"/>`; off += len; });
+  const pct = (n) => { const v = n / total * 100; return (v < 1 ? fmt(v, 1) : fmt(v, 0)) + '%'; };
+  $('#donut').innerHTML = `<div class="donut"><svg width="180" height="180" viewBox="0 0 180 180">${arcs}</svg><div class="c"><div><b>${total}</b>回</div></div></div>
+  <div class="dl">${segs.map((g) => `<div><i style="background:${g.color}"></i><span>${esc(g.name)}${esc(g.sub)}</span><b>${pct(g.n)}</b></div>`).join('')}</div>`;
+}
+
+function rankHtml(rows, limit, labelOf = (r) => r.key, subOf = null) {
+  if (!rows.length) return '<div class="empty">データがありません</div>';
+  const max = rows[0].n;
+  const li = (r, i) => { const lb = labelOf(r), sub = subOf ? subOf(r) : ''; return `<li><span class="no">${i + 1}</span><div class="nm"><div class="t"><b title="${esc(lb)}">${esc(lb)}</b>${sub ? `<span class="rg">${esc(sub)}</span>` : ''}</div><i><span style="width:${r.n / max * 100}%"></span></i></div><div class="ct">${r.n}<small>回</small></div></li>`; };
+  return rows.slice(0, limit).map(li).join('');
+}
+function renderRanks() {
+  const q = $('#q').value.trim().toLowerCase();
+  let f = countBy(filterYear($('#fyear').value), (c) => c.facilityName);
+  if (q) f = f.filter((r) => r.key.toLowerCase().includes(q));
+  const regionByFac = new Map();   // 施設名 → 都道府県（海外は「海外」）
+  for (const c of state.checkins) { if (!regionByFac.has(c.facilityName)) { const rg = regionOf(c); if (rg) regionByFac.set(c.facilityName, rg); } }
+  $('#facRank').innerHTML = rankHtml(f, facLimit, (r) => r.key, (r) => regionByFac.get(r.key) || '');
+  const fm = $('#facMore'); fm.hidden = f.length <= 10; fm.textContent = facLimit > 10 ? '閉じる' : `もっと見る（全${f.length}施設）`;
+  const pList = filterYear($('#pyear').value);
+  const p = countBy(pList, regionOf);
+  const ovNames = [...new Set(pList.filter((c) => regionOf(c) === '海外').map(overseasName).filter(Boolean))];
+  $('#prefRank').innerHTML = rankHtml(p, prefLimit, (r) => r.key === '海外' && ovNames.length ? `海外（${ovNames.slice(0, 2).join('・')}）` : r.key);
+  const unkList = filterYear($('#pyear').value).filter((c) => !regionOf(c));
+  const unkNames = [...new Set(unkList.map((c) => c.facilityName))];
+  $('#prefUnk').textContent = unkList.length ? `地域が不明なサ活: ${unkList.length}件（${unkNames.slice(0, 3).join(' / ')}${unkNames.length > 3 ? ' ほか' : ''}）… ランキングには含まれません` : '';
+  const pm = $('#prefMore'); pm.hidden = p.length <= 10; pm.textContent = prefLimit > 10 ? '閉じる' : `もっと見る（全${p.length}地域）`;
+}
+
+function miniBars(labels, counts, el) {
+  const max = Math.max(1, ...counts), top = counts.indexOf(Math.max(...counts));
+  el.innerHTML = labels.map((l, i) => `<div class="c ${i === top && counts[i] ? 'hi' : ''}"><div class="n">${counts[i]}</div><div class="bar" style="height:${counts[i] / max * 120}px"></div><div class="x">${l}</div></div>`).join('');
+}
+function renderDist() {
+  const D = withDate(); const mo = Array(12).fill(0), wd = Array(7).fill(0);
+  D.forEach((c) => { mo[+c.date.slice(5, 7) - 1]++; wd[new Date(c.date + 'T00:00:00').getDay()]++; });
+  miniBars(mo.map((_, i) => `${i + 1}月`), mo, $('#monthly'));
+  const order = [1, 2, 3, 4, 5, 6, 0];
+  miniBars(order.map((i) => '日月火水木金土'[i]), order.map((i) => wd[i]), $('#weekday'));
+}
+
+function renderStats() {
+  const L = state.checkins, D = withDate().sort((a, b) => a.date.localeCompare(b.date));
+  const items = [];   // {l: ラベル, v: 値, u: 単位, txt: 文字(日付など)は小さめの文字サイズ}
+  const metric = (l, key, u, d = 1) => { const v = L.map((c) => c[key]).filter((x) => x != null && !isNaN(x)); if (v.length) items.push({ l, v: fmt(avg(v), d), u }); };
+  metric('平均サウナ温度', 'saunaTemp', '℃'); metric('平均水風呂温度', 'waterTemp', '℃');
+  if (D.length > 1) {
+    const span = (new Date(D.at(-1).date) - new Date(D[0].date)) / 864e5;
+    const uniq = [...new Set(D.map((c) => c.date))]; const gaps = [];
+    for (let i = 1; i < uniq.length; i++) gaps.push((new Date(uniq[i]) - new Date(uniq[i - 1])) / 864e5);
+    items.push({ l: '平均訪問間隔', v: fmt(avg(gaps), 1), u: '日' });
+    items.push({ l: '月平均訪問回数', v: fmt(D.length / Math.max(1, span / 30.44), 1), u: '回' });
+    let best = 1, cur = 1; for (let i = 0; i < gaps.length; i++) { cur = gaps[i] === 1 ? cur + 1 : 1; best = Math.max(best, cur); }
+    items.push({ l: '最長連続サ活', v: best, u: '日' });
+    const bm = countBy(D, (c) => c.date.slice(0, 7))[0];
+    if (bm) items.push({ l: '最も多かった月', v: bm.key.replace('-', '年') + '月', u: `${bm.n}回`, txt: true });
+    items.push({ l: '初サ活', v: D[0].date.replace(/-/g, '/'), txt: true });
+    items.push({ l: '最新のサ活', v: D.at(-1).date.replace(/-/g, '/'), txt: true });
+  }
+  $('#statgrid').innerHTML = items.length
+    ? items.map((t) => `<div class="si ${t.txt ? 'txt' : ''}"><div class="l">${t.l}</div><div class="v">${esc(t.v)}${t.u ? `<small>${esc(t.u)}</small>` : ''}</div></div>`).join('')
+    : '<div class="empty">データがありません</div>';
+}
+
+// 行った施設数: 2回以上訪れた施設=リピート / 1回だけ=初訪問
+function renderRepeat() {
+  const rows = countBy(state.checkins, facKey), T = rows.length;
+  if (!T) { $('#repeat').innerHTML = '<div class="empty">データがありません</div>'; return; }
+  const rep = rows.filter((r) => r.n >= 2).length, first = T - rep;
+  const rp = Math.round(rep / T * 100), fp = 100 - rp;
+  const perFac = rows.reduce((a, r) => a + r.n, 0) / T;   // 1施設あたりの平均訪問回数
+  const BLUE = '#2b2fe0', MINT = '#2fd1b0', R = 62, C = 2 * Math.PI * R;
+  const svg = `<svg width="150" height="150" viewBox="0 0 150 150"><circle r="${R}" cx="75" cy="75" fill="none" stroke="${MINT}" stroke-width="22"/>${rep ? `<circle r="${R}" cx="75" cy="75" fill="none" stroke="${BLUE}" stroke-width="22" stroke-dasharray="${rep / T * C} ${C}"/>` : ''}</svg>`;
+  $('#repeat').innerHTML = `<div class="rep-top">
+    <div class="rep-side"><i style="background:${MINT}"></i>初訪問<b>${fp}%</b></div>
+    <div class="rdonut">${svg}<div class="c"><div><b>${fmt(T)}</b>施設</div></div></div>
+    <div class="rep-side"><i style="background:${BLUE}"></i>リピート<b>${rp}%</b></div></div>
+  <div class="rep-bot"><div><div class="lab">1施設あたり</div><div class="big">${fmt(perFac, 1)}<small>回</small></div></div>
+    <div class="rep-legend"><div><i style="background:${BLUE}"></i><span>リピート</span><b>${fmt(rep)}<small>施設</small></b></div><div><i style="background:${MINT}"></i><span>初訪問</span><b>${fmt(first)}<small>施設</small></b></div></div></div>
+  <div class="empty" style="padding-top:12px">2回以上訪れた施設を「リピート」として集計しています</div>`;
+}
+
+function renderAll() { renderCards(); renderYearly(); renderDonut(); renderRanks(); renderDist(); renderStats(); renderRepeat(); fitBottom(); }
+
+/* ---- データの取得元 ----
+   server: Macで npm start したとき（/api/state がある）。保存済みHTMLの取り込みと、iPhone用の書き出しができる
+   local : ホスティングしたアプリ（iPhoneなど）。書き出したJSONを「データを読み込む」で端末内(IndexedDB)に保存して使う
+   demo  : ?demo=1 */
+let mode = 'local';
+const DB_NAME = 'sauna-analytics', STORE = 'kv';
+const idb = () => new Promise((ok, ng) => { const r = indexedDB.open(DB_NAME, 1); r.onupgradeneeded = () => r.result.createObjectStore(STORE); r.onsuccess = () => ok(r.result); r.onerror = () => ng(r.error); });
+async function kvGet(k) {
+  try { const db = await idb(); return await new Promise((ok, ng) => { const t = db.transaction(STORE).objectStore(STORE).get(k); t.onsuccess = () => ok(t.result); t.onerror = () => ng(t.error); }); }
+  catch { return undefined; }
+}
+async function kvSet(k, v) { const db = await idb(); return new Promise((ok, ng) => { const tx = db.transaction(STORE, 'readwrite'); tx.objectStore(STORE).put(v, k); tx.oncomplete = ok; tx.onerror = () => ng(tx.error); }); }
+
+function setBanner(html, err) { $('#banner').innerHTML = html ? `<div class="banner ${err ? 'err' : ''}">${html}</div>` : ''; }
+const fmtDT = (iso) => new Date(iso).toLocaleString('ja-JP', { dateStyle: 'short', timeStyle: 'short' });
+
+async function fetchServerState() {
+  try {
+    const r = await fetch('api/state', { cache: 'no-store' });
+    if (!r.ok || !(r.headers.get('content-type') || '').includes('json')) return null;
+    return await r.json();
+  } catch { return null; }
+}
+
+async function load() {
+  if (new URLSearchParams(location.search).has('demo')) { mode = 'demo'; state = { ...state, checkins: makeDemo(), demo: true, meta: {}, userId: 'demo' }; }
+  else {
+    const srv = await fetchServerState();
+    if (srv) { mode = 'server'; state = { ...state, ...srv, demo: false }; }
+    else {
+      mode = 'local';
+      const d = await kvGet('data');
+      state = { ...state, demo: false, checkins: d ? d.checkins : [], meta: d ? { lastSyncAt: d.exportedAt, profile: d.profile } : {}, userId: d ? d.userId : '' };
+    }
+  }
+  // ボタン・ラベル
+  $('#exportBtn').hidden = mode !== 'server';
+  $('#sync .lbl').textContent = mode === 'local' ? 'データを更新' : '取り込む';
+  $('#sync').setAttribute('aria-label', mode === 'local' ? 'データを更新' : '取り込み');
+  $('#sync').disabled = mode === 'demo';
+  // アバター
+  const pr = state.meta.profile || {}, av = $('#avatar');
+  av.title = pr.name || '';
+  av.textContent = state.demo ? 'DEMO' : (pr.name ? [...pr.name][0] : (state.userId ? String(state.userId).slice(-4) : ''));
+  if (pr.iconUrl && !state.demo) {
+    const img = new Image(); img.referrerPolicy = 'no-referrer'; img.alt = pr.name || '';
+    img.onload = () => { av.textContent = ''; av.appendChild(img); };   // 読めたときだけ差し替え
+    img.src = pr.iconUrl;
+  }
+  $('#last').innerHTML = state.meta.lastSyncAt ? `${mode === 'local' ? 'データ更新' : '最終取り込み'}<br>${fmtDT(state.meta.lastSyncAt)}` : '';
+  // 空のときの案内
+  if (state.demo) setBanner('デモデータを表示中です（実データではありません）。');
+  else if (!state.checkins.length) {
+    setBanner(mode === 'server'
+      ? 'まだデータがありません。保存したHTMLを <code>data/import</code> に入れて、右上の「取り込む」を押してください。'
+      : 'まだデータがありません。右上の「データを更新」から、サウナイキタイのページを読み取って追加するか、Macで書き出した <b>sauna-data.json</b> を読み込んでください。<br><a href="?demo=1">デモ画面を見る</a>');
+  }
+  ['#fyear', '#pyear', '#dyear'].forEach((x) => yearOptions($(x)));
+  renderAll();
+  registerSW();
+}
+
+function registerSW() {   // 端末内モードのときだけ、オフライン用のキャッシュを有効にする
+  if (mode !== 'local' || !('serviceWorker' in navigator)) return;
+  if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+function importSummary(r) {
+  let t = `取り込みました: 追加 ${r.added} 件 / 合計 ${r.total} 件`;
+  if (r.range) t += `（${r.range[0]} 〜 ${r.range[1]}）`;
+  if (r.expectedTotal && r.total < r.expectedTotal) t += `<br>目標 ${r.expectedTotal} 件まで残り約 ${r.expectedTotal - r.total} 件`;
+  if (r.noPrefCount) t += `<br>地域が不明なサ活: ${r.noPrefCount} 件`;
+  if (r.challenge && r.challenge.length) t += `<br>確認ページを保存したファイルがあります: ${r.challenge.map(esc).join(', ')}`;
+  if (!r.files.length && !(r.challenge && r.challenge.length)) t = '取り込めるHTMLがありません。<code>data/import</code> に保存したページを入れてください。';
+  return t;
+}
+
+$('#sync').onclick = async () => {
+  if (mode === 'local') return openSheet();
+  if (mode !== 'server') return;
+  const b = $('#sync'); b.disabled = true; b.classList.add('spin'); setBanner('取り込み中…');
+  try {
+    const r = await (await fetch('api/import', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })).json();
+    if (r.error) throw new Error(r.error);
+    await load(); setBanner(importSummary(r));
+  } catch (e) { setBanner('取り込みエラー: ' + esc(e.message), true); }
+  b.disabled = false; b.classList.remove('spin');
+};
+
+$('#file').onchange = async (e) => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (d.format !== 'sauna-ikitai-analytics' || !Array.isArray(d.checkins)) throw new Error('サウナイキタイ ANALYTICS の書き出しファイルではありません');
+    const data = {
+      format: d.format, version: d.version || 1, exportedAt: d.exportedAt || new Date().toISOString(), userId: d.userId || '', profile: d.profile || null,
+      checkins: d.checkins.map((c) => ({ id: String(c.id), date: c.date || null, facilityId: c.facilityId || null, facilityName: c.facilityName || '', prefecture: c.prefecture || null })),
+    };
+    let saved = true;
+    try { await kvSet('data', data); if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch { saved = false; }
+    if (saved) { await load(); setBanner(`${data.checkins.length} 件を読み込みました（${fmtDT(data.exportedAt)} 書き出し）`); }
+    else { state = { ...state, checkins: data.checkins, meta: { lastSyncAt: data.exportedAt, profile: data.profile }, userId: data.userId }; renderAll(); setBanner('読み込みましたが、この端末に保存できませんでした（プライベートブラウズでは保存されません）。', true); }
+  } catch (err) { setBanner('読み込めませんでした: ' + esc(err.message), true); }
+};
+
+/* ---- 更新シート（貼り付けて更新 / HTMLから追加） ---- */
+let pending = null;
+const sheet = $('#sheet');
+function openSheet() { sheet.hidden = false; $('#preview').innerHTML = ''; $('#pasteFallback').hidden = true; $('#bmMsg').textContent = ''; pending = null; document.body.style.overflow = 'hidden'; }
+function closeSheet() { sheet.hidden = true; document.body.style.overflow = ''; pending = null; }
+$('#sheetClose').onclick = closeSheet; $('#sheetBg').onclick = closeSheet;
+
+const normCard = (c) => ({ id: String(c.id), date: c.date || null, facilityId: c.facilityId || null, facilityName: c.facilityName || '', prefecture: c.prefecture || null });
+function parseUpdateText(text) {
+  let d; try { d = JSON.parse(text); } catch { throw new Error('読み取れない内容です。サウナイキタイで「サ活を読み取る」を押し、「コピー」してから貼り付けてください。'); }
+  if (d.format !== 'sauna-ikitai-analytics-update' || !Array.isArray(d.cards)) throw new Error('「サ活を読み取る」でコピーした内容ではありません。');
+  return { userId: d.userId || '', profile: d.profile || null, cards: d.cards.map(normCard) };
+}
+async function currentData() { return (await kvGet('data')) || { format: 'sauna-ikitai-analytics', version: 1, exportedAt: null, userId: '', profile: null, checkins: [] }; }
+const showPv = (html, err) => { $('#preview').innerHTML = `<div class="pv ${err ? 'err' : ''}">${html}</div>`; };
+const dispDate = (d) => (d || '').replace(/-/g, '/');
+
+async function previewUpdate(up) {
+  const data = await currentData();
+  if (data.userId && up.userId && data.userId !== up.userId) return showPv('いま保存されているデータとは別のユーザーのページです。混ざらないよう、追加を止めました。', true);
+  const have = new Map(data.checkins.map((c) => [String(c.id), c]));
+  const valid = up.cards.filter((c) => c.date && c.facilityName);
+  const fresh = valid.filter((c) => !have.has(c.id));
+  const skipped = up.cards.length - valid.length;
+  const fill = valid.filter((c) => have.has(c.id) && !have.get(c.id).prefecture && c.prefecture).length;
+  pending = up;
+  if (!fresh.length && !fill) return showPv(`新しいサ活はありません（読み取り ${up.cards.length} 件はすべて登録済み）。` + (skipped ? `<br>日付や施設名を読み取れなかった ${skipped} 件があります。` : ''));
+  const list = fresh.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5)
+    .map((c) => `<li>${dispDate(c.date)} ${esc(c.facilityName)} <small>${esc(c.prefecture || '地域不明')}</small></li>`).join('');
+  showPv(`<b>新しいサ活 ${fresh.length} 件</b>（登録済み ${valid.length - fresh.length} 件` + (skipped ? ` / 読み取れず ${skipped} 件` : '') + `）<ul>${list}</ul>${fresh.length > 5 ? '<small>ほか…</small>' : ''}
+    <div class="row-btns"><button class="btn" id="commitBtn">追加する</button><button class="btn ghost" id="cancelBtn">キャンセル</button></div>`);
+  $('#commitBtn').onclick = commitUpdate; $('#cancelBtn').onclick = () => { pending = null; $('#preview').innerHTML = ''; };
+}
+
+async function commitUpdate() {
+  const up = pending; if (!up) return;
+  const data = await currentData();
+  const have = new Map(data.checkins.map((c) => [String(c.id), c]));
+  const regionByFac = {};
+  data.checkins.forEach((c) => { if (c.facilityId && c.prefecture) regionByFac[c.facilityId] = c.prefecture; });
+  up.cards.forEach((c) => { if (c.facilityId && c.prefecture) regionByFac[c.facilityId] = c.prefecture; });
+  let added = 0;
+  for (const c of up.cards) {
+    if (!c.date || !c.facilityName) continue;
+    const ex = have.get(c.id);
+    if (ex) { if (!ex.prefecture && c.prefecture) ex.prefecture = c.prefecture; continue; }
+    const rec = { ...c, prefecture: c.prefecture || regionByFac[c.facilityId] || null };
+    data.checkins.push(rec); have.set(c.id, rec); added++;
+  }
+  data.checkins.forEach((c) => { if (!c.prefecture && c.facilityId && regionByFac[c.facilityId]) c.prefecture = regionByFac[c.facilityId]; });
+  data.userId = data.userId || up.userId;
+  if (up.profile) data.profile = { name: (data.profile && data.profile.name) || up.profile.name, iconUrl: (data.profile && data.profile.iconUrl) || up.profile.iconUrl };
+  data.exportedAt = new Date().toISOString();
+  try { await kvSet('data', data); if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); }
+  catch { return showPv('この端末に保存できませんでした（プライベートブラウズでは保存されません）。', true); }
+  closeSheet(); await load(); setBanner(`${added} 件を追加しました（合計 ${data.checkins.length} 件）`);
+}
+
+async function runPreview(fn) { try { await previewUpdate(fn()); } catch (e) { showPv(esc(e.message), true); } }
+
+$('#pasteBtn').onclick = async () => {
+  let text = '';
+  try { text = await navigator.clipboard.readText(); } catch { $('#pasteFallback').hidden = false; return; }
+  if (!text) { $('#pasteFallback').hidden = false; return; }
+  $('#pasteFallback').hidden = true;
+  runPreview(() => parseUpdateText(text));
+};
+$('#pasteGo').onclick = () => runPreview(() => parseUpdateText($('#pasteArea').value));
+
+$('#copyBm').onclick = async () => {
+  const code = saunaBookmarkletCode();
+  try { await navigator.clipboard.writeText(code); $('#bmMsg').textContent = 'コピーしました。ブックマークのアドレスに貼り付けてください。'; }
+  catch { $('#bmMsg').innerHTML = '自動でコピーできませんでした。下のコードを長押ししてコピーしてください。<textarea readonly>' + esc(code) + '</textarea>'; }
+};
+
+$('#pickJson').onclick = () => { closeSheet(); $('#file').click(); };
+$('#pickHtml').onclick = () => $('#fileHtml').click();
+$('#fileHtml').onchange = async (e) => {
+  const files = [...e.target.files]; e.target.value = '';
+  if (!files.length) return;
+  const cards = new Map(); let uid = '', profile = null;
+  for (const f of files) {
+    const html = await f.text();
+    const m = html.match(/\/saunners\/(\d+)\/posts\//); if (!m) continue;
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const r = saunaExtract(doc, { pathname: '/saunners/' + m[1] });
+    if (r.error) continue;
+    uid = uid || r.userId; profile = profile || r.profile;
+    r.cards.forEach((c) => cards.set(c.id, normCard(c)));
+  }
+  if (!cards.size) return showPv('選んだファイルから、サ活を読み取れませんでした（自分のサ活一覧ページを保存したHTMLを選んでください）。', true);
+  previewUpdate({ userId: uid, profile, cards: [...cards.values()] });
+};
+
+/* ---- イベント ---- */
+$('#dyear').onchange = renderDonut;
+$('#fyear').onchange = () => { facLimit = 10; renderRanks(); };
+$('#pyear').onchange = () => { prefLimit = 10; renderRanks(); };
+$('#facMore').onclick = () => { facLimit = facLimit > 10 ? 10 : 999; renderRanks(); };
+$('#prefMore').onclick = () => { prefLimit = prefLimit > 10 ? 10 : 999; renderRanks(); };
+$('#q').oninput = () => { facLimit = 10; renderRanks(); };
+// 末尾の項目（統計など）も画面上部まで移動できるよう、下に必要なぶんだけ余白を足す
+function fitBottom() {
+  const f = $('#filler'), st = $('#stats'); if (!f || !st) return;
+  f.style.height = '0px';
+  const remaining = document.documentElement.scrollHeight - (st.getBoundingClientRect().top + scrollY);
+  f.style.height = Math.max(0, innerHeight - hdr.offsetHeight - 16 - remaining) + 'px';
+}
+addEventListener('resize', fitBottom);
+// ---- ナビ：固定ヘッダーの高さを考慮した移動と、現在位置の強調 ----
+const hdr = document.querySelector('header');
+const setHH = () => document.documentElement.style.setProperty('--hh', hdr.offsetHeight + 'px');
+setHH(); new ResizeObserver(setHH).observe(hdr);
+const links = [...document.querySelectorAll('#nav a')];
+const targetOf = (a) => document.querySelector(a.getAttribute('href'));
+const setActive = (cur) => links.forEach((a) => a.classList.toggle('on', a === cur));
+let locked = false;                       // クリック直後は、スクロール位置による自動判定を止める
+function updateActive() {
+  if (locked) return;
+  const line = hdr.offsetHeight + 40;
+  let cur = links[0];
+  for (const a of links) { const t = targetOf(a); if (t && t.getBoundingClientRect().top <= line) cur = a; }
+  if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = links.at(-1);
+  setActive(cur);
+}
+addEventListener('scroll', updateActive, { passive: true });
+['wheel', 'touchstart', 'keydown'].forEach((ev) => addEventListener(ev, () => { locked = false; }, { passive: true }));
+links.forEach((a) => a.addEventListener('click', (e) => {
+  e.preventDefault();
+  locked = true; setActive(a);
+  if (a.getAttribute('href') === '#overview') scrollTo({ top: 0, behavior: 'smooth' });
+  else targetOf(a).scrollIntoView({ behavior: 'smooth', block: 'start' });
+}));
+load();
+</script>
+</body>
+</html>
