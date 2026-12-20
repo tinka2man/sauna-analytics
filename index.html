@@ -341,6 +341,7 @@ footer{color:var(--sub);font-size:11px;text-align:center;padding:10px 0 30px}
     <div class="sheet-h"><span>データを更新</span><button id="sheetClose">閉じる</button></div>
     <p class="hint">サウナイキタイの自分のページ（Safariなど）で、ブックマーク「サ活を読み取る」を押して「コピー」してから、下のボタンを押します。</p>
     <button class="btn wide" id="pasteBtn">コピーした内容を貼り付けて更新</button>
+    <div class="hint" style="margin-top:8px">iPhoneでは、ボタンを押すと「貼り付け」と書かれた小さな表示が出ることがあります。それを押してください。</div>
     <div id="pasteFallback" hidden>
       <div class="hint" style="margin-top:10px">自動で貼り付けできませんでした。下の欄に貼り付けてください。</div>
       <textarea id="pasteArea" placeholder="ここに貼り付け"></textarea>
@@ -664,12 +665,18 @@ $('#file').onchange = async (e) => {
 /* ---- 更新シート（貼り付けて更新 / HTMLから追加） ---- */
 let pending = null;
 const sheet = $('#sheet');
-function openSheet() { sheet.hidden = false; $('#preview').innerHTML = ''; $('#pasteFallback').hidden = true; $('#bmMsg').textContent = ''; pending = null; document.body.style.overflow = 'hidden'; }
-function closeSheet() { sheet.hidden = true; document.body.style.overflow = ''; pending = null; }
+function openSheet() { sheet.hidden = false; $('#pasteArea').value = ''; $('#preview').innerHTML = ''; $('#pasteFallback').hidden = true; $('#bmMsg').textContent = ''; pending = null; document.body.style.overflow = 'hidden'; }
+function closeSheet() { sheet.hidden = true; $('#pasteArea').value = ''; document.body.style.overflow = ''; pending = null; }
 $('#sheetClose').onclick = closeSheet; $('#sheetBg').onclick = closeSheet;
 
 const normCard = (c) => ({ id: String(c.id), date: c.date || null, facilityId: c.facilityId || null, facilityName: c.facilityName || '', prefecture: c.prefecture || null });
 function parseUpdateText(text) {
+  text = String(text || '');
+  const key = '{"format":"sauna-ikitai-analytics-update"';
+  const i = text.lastIndexOf(key);
+  if (i > 0) text = text.slice(i);
+  const j = text.lastIndexOf('}');
+  if (j >= 0) text = text.slice(0, j + 1);
   let d; try { d = JSON.parse(text); } catch { throw new Error('読み取れない内容です。サウナイキタイで「サ活を読み取る」を押し、「コピー」してから貼り付けてください。'); }
   if (d.format !== 'sauna-ikitai-analytics-update' || !Array.isArray(d.cards)) throw new Error('「サ活を読み取る」でコピーした内容ではありません。');
   return { userId: d.userId || '', profile: d.profile || null, extractedAt: d.extractedAt || null, cards: d.cards.map(normCard) };
@@ -733,6 +740,7 @@ $('#pasteBtn').onclick = async () => {
   $('#pasteFallback').hidden = true;
   runPreview(() => parseUpdateText(text));
 };
+$('#pasteArea').onfocus = (e) => e.target.select();
 $('#pasteGo').onclick = () => runPreview(() => parseUpdateText($('#pasteArea').value));
 
 $('#copyBm').onclick = async () => {
