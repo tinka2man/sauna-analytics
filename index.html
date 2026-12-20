@@ -157,6 +157,29 @@ h2 .push{margin-left:auto}
 .pv li{padding:2px 0}
 .pv li small{color:var(--sub)}
 
+/* 訪問都道府県マップ（ドットの日本地図） */
+.mapcard{display:flex;gap:48px;align-items:center;justify-content:center;padding:28px 32px}
+.mc-map{width:280px;flex:none}
+.mc-map svg{display:block;width:100%;height:auto}
+.mc-info{flex:1;min-width:0;max-width:440px}
+.mc-head h2{margin:0}
+.mc-sub{margin:4px 0 0;font-size:13px;line-height:20px;color:var(--sub)}
+.mc-sub-sp{display:none}
+.mc-count{display:flex;align-items:baseline;gap:8px;margin-top:24px}
+.mc-count b{font-size:72px;font-weight:800;line-height:1;color:var(--blue)}
+.mc-count span{font-size:22px;font-weight:700;color:var(--sub)}
+.mc-bar{margin-top:16px}
+.mc-track{height:10px;border-radius:999px;background:#e5edfb;overflow:hidden}
+.mc-track i{display:block;height:10px;border-radius:999px;background:var(--blue);width:0}
+.mc-rate{margin:8px 0 0;font-size:13px;line-height:20px;font-weight:700}
+.mc-legend{display:flex;gap:18px;align-items:center;margin-top:24px;font-size:13px;line-height:20px}
+.mc-legend span{display:flex;align-items:center;gap:7px}
+.mc-legend i{width:10px;height:10px;border-radius:50%;display:block}
+@keyframes dotpop{0%{fill:#d5dbe7;transform:scale(.7)}55%{fill:#4d94ff;transform:scale(1.9)}100%{fill:var(--blue);transform:scale(1)}}
+.mc-map .v{transform-box:fill-box;transform-origin:center;animation:dotpop .6s cubic-bezier(.2,.8,.3,1) both paused}
+.mapcard.play .v{animation-play-state:running}
+@media (prefers-reduced-motion:reduce){.mc-map .v{animation:none}}
+
 /* リピート率ドーナツ */
 .rep-top{display:flex;align-items:center;justify-content:center;gap:12px}
 .rep-side{display:flex;flex-direction:column;align-items:flex-start;gap:2px;font-size:12px;color:var(--sub);min-width:56px}
@@ -253,6 +276,16 @@ footer{display:none;color:var(--sub);font-size:10.5px;line-height:1.6;text-align
   .mini{gap:4px}
   .mini .x{font-size:10px;letter-spacing:-.02em}
   .mini .n{font-size:10px}
+  .mapcard{flex-direction:column;align-items:stretch;gap:0;padding:20px}
+  .mc-info{display:contents}
+  .mc-head{order:1;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+  .mc-map{order:2;width:100%;margin-top:16px}
+  .mc-bar{display:none}
+  .mc-legend{order:3;margin-top:12px}
+  .mc-sub-pc{display:none}.mc-sub-sp{display:inline}
+  .mc-count{margin-top:0}
+  .mc-count b{font-size:36px}
+  .mc-count span{font-size:14px}
   .chart{height:220px}
   .grp{min-width:30px}
   .grp .bars{gap:3px}
@@ -309,6 +342,20 @@ footer{display:none;color:var(--sub);font-size:10.5px;line-height:1.6;text-align
     <div class="card">
       <h2>都道府県の割合<select class="sel push" id="dyear"></select></h2>
       <div class="donut-wrap" id="donut"></div>
+    </div>
+  </div>
+
+  <div class="row" id="map">
+    <div class="card mapcard" id="mapcard">
+      <div class="mc-map" id="mcMap"></div>
+      <div class="mc-info">
+        <div class="mc-head">
+          <div><h2>訪問した都道府県</h2><p class="mc-sub"><span class="mc-sub-pc">訪れた都道府県が、青く塗られていきます</span><span class="mc-sub-sp" id="mcRateSp"></span></p></div>
+          <div class="mc-count"><b id="mcN">0</b><span>/ 47</span></div>
+        </div>
+        <div class="mc-bar"><div class="mc-track"><i id="mcFill"></i></div><p class="mc-rate" id="mcRate"></p></div>
+        <div class="mc-legend"><span><i style="background:var(--blue)"></i>訪問済み</span><span><i style="background:#d5dbe7"></i>未訪問</span></div>
+      </div>
     </div>
   </div>
 
@@ -374,6 +421,7 @@ footer{display:none;color:var(--sub);font-size:10.5px;line-height:1.6;text-align
   </div>
 </div>
 <script src="extract.js"></script>
+<script src="japan-dots.js"></script>
 <script>
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -430,7 +478,7 @@ function renderCards() {
   $('#kcards').innerHTML = `
   <div class="kcard hero"><div class="top"><div class="l">総訪問数</div><div class="v">${fmt(L.length)}<small>回</small></div>
     <div class="meta"><div>今年<b>${ty}回</b></div><div>年平均<b>${fmt(years.size ? D.length / years.size : null, 1)}回</b></div></div></div>
-    <div class="bot"><span>${days} 日サ活</span></div></div>
+    <div class="bot"><span>サ活した日数 ${days}日</span></div></div>
   <div class="kcard"><div class="top"><div class="l">訪問施設数</div><div class="v">${fmt(facs)}<small>施設</small></div>
     <div class="meta"><div>最多訪問<b>${topFac ? esc(topFac.key.slice(0, 10)) : '-'}</b></div></div></div>
     <div class="bot"><span>${topFac ? topFac.n + '回訪問' : ''}</span></div></div>
@@ -558,7 +606,38 @@ function renderRepeat() {
   <div class="empty" style="padding-top:12px">2回以上訪れた施設を「リピート」として集計しています</div>`;
 }
 
-function renderAll() { renderCards(); renderYearly(); renderDonut(); renderRanks(); renderDist(); renderStats(); renderRepeat(); fitBottom(); }
+/* 訪問都道府県マップ: 初めて訪れた順に、1県ずつ青く点灯（カードが画面に入ったときに1回だけ） */
+let mapPlayed = false;
+function renderMap() {
+  const J = window.JAPAN_DOTS, box = $('#mcMap'); if (!J || !box) return;
+  const first = new Map();   // 県 → 初めて訪れた日
+  withDate().sort((a, b) => a.date.localeCompare(b.date)).forEach((c) => { const r = regionOf(c); if (PREF47.has(r) && !first.has(r)) first.set(r, c.date); });
+  const order = [...first.keys()], n = order.length, rate = Math.round(n / 47 * 100);
+  const orderIdx = new Map(order.map((r, i) => [r, i]));
+  const step = Math.min(0.34, 4.5 / Math.max(1, n));            // 県数が多くても全体が約5秒に収まる
+  const cen = J.prefs.map(() => ({ x: 0, y: 0, k: 0 }));
+  J.dots.forEach(([x, y, p]) => { cen[p].x += x; cen[p].y += y; cen[p].k++; });
+  const rank = new Map(); const by = J.prefs.map(() => []);
+  J.dots.forEach((d, i) => by[d[2]].push(i));
+  by.forEach((ids, p) => { const c = cen[p]; ids.sort((a, b) => (J.dots[a][0] - c.x / c.k) ** 2 + (J.dots[a][1] - c.y / c.k) ** 2 - ((J.dots[b][0] - c.x / c.k) ** 2 + (J.dots[b][1] - c.y / c.k) ** 2)); ids.forEach((id, r) => rank.set(id, r)); });
+  const circles = J.dots.map(([x, y, p], i) => {
+    const name = J.prefs[p];
+    if (!orderIdx.has(name)) return `<circle cx="${x}" cy="${y}" r="${J.r}" fill="#d5dbe7"/>`;
+    if (mapPlayed) return `<circle cx="${x}" cy="${y}" r="${J.r}" fill="#0051e0"/>`;
+    const d = (0.4 + orderIdx.get(name) * step + rank.get(i) * 0.022).toFixed(2);
+    return `<circle class="v" cx="${x}" cy="${y}" r="${J.r}" fill="#0051e0" style="animation-delay:${d}s"/>`;
+  }).join('');
+  box.innerHTML = `<svg viewBox="0 0 ${J.vw} ${J.vh}" role="img" aria-label="訪問した都道府県の日本地図。47都道府県のうち${n}県が青く塗られている">${circles}</svg>`;
+  $('#mcN').textContent = n; $('#mcRate').textContent = `制覇率 ${rate}%`; $('#mcRateSp').textContent = `制覇率 ${rate}%`; $('#mcFill').style.width = rate + '%';
+}
+(() => {   // カードが画面に入ったら、1回だけ再生
+  const card = document.querySelector('#mapcard'); if (!card) return;
+  const start = () => { card.classList.add('play'); mapPlayed = true; };
+  if ('IntersectionObserver' in window) { const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { start(); io.disconnect(); } }, { threshold: 0.35 }); io.observe(card); }
+  else start();
+})();
+
+function renderAll() { renderCards(); renderYearly(); renderDonut(); renderRanks(); renderDist(); renderStats(); renderRepeat(); renderMap(); fitBottom(); }
 
 /* ---- データの取得元 ----
    server: Macで npm start したとき（/api/state がある）。保存済みHTMLの取り込みと、iPhone用の書き出しができる
