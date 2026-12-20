@@ -141,7 +141,8 @@ h1 .t-sp{display:none}
 .sheet-body{position:relative;background:#fff;border-radius:22px 22px 0 0;width:100%;max-width:560px;max-height:88vh;overflow:auto;padding:18px 18px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(20,30,60,.2)}
 @media(min-width:861px){.sheet{align-items:center}.sheet-body{border-radius:22px}}
 .sheet-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:18px;font-weight:800}
-.sheet-h button{border:0;background:var(--bg);border-radius:999px;padding:6px 14px;font-weight:700;color:var(--sub)}
+.sheet-h button{width:36px;height:36px;padding:0;border:0;border-radius:50%;background:var(--bg);color:var(--sub);display:grid;place-items:center}
+.sheet-h button svg{width:18px;height:18px}
 .guide-link{display:inline-block;margin-top:10px;font-size:13px;font-weight:700;color:var(--blue);text-decoration:none}
 .sheet .hint{font-size:13px;color:var(--sub);margin:4px 0 12px}
 .btn.wide{width:100%;justify-content:center}
@@ -286,7 +287,7 @@ footer{display:none;color:var(--sub);font-size:10.5px;line-height:1.6;text-align
   <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" placeholder="施設名で絞り込み"></label>
   <div class="last" id="last"></div>
   <a class="btn ghost" id="exportBtn" href="api/export" download="sauna-data.json" hidden aria-label="iPhone用に書き出す"><svg viewBox="0 0 24 24" fill="none"><path d="M12 15V4m0 0-4 4m4-4 4 4M5 14v6h14v-6"/></svg><span class="lbl">iPhone用に書き出す</span></a>
-  <button class="btn" id="sync" aria-label="取り込み"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/></svg><span class="lbl">取り込む</span></button>
+  <button class="btn" id="sync" aria-label="取り込み"><svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">取り込む</span></button>
   <input type="file" id="file" accept=".json,application/json" hidden>
   <div class="avatar" id="avatar">ID</div>
 </header>
@@ -343,8 +344,8 @@ footer{display:none;color:var(--sub);font-size:10.5px;line-height:1.6;text-align
 
 <div class="sheet" id="sheet" hidden>
   <div class="sheet-bg" id="sheetBg"></div>
-  <div class="sheet-body" role="dialog" aria-label="データを更新">
-    <div class="sheet-h"><span>データを更新</span><button id="sheetClose">閉じる</button></div>
+  <div class="sheet-body" role="dialog" aria-label="Add Data">
+    <div class="sheet-h"><span>Add Data</span><button id="sheetClose" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <p class="hint">サウナイキタイの自分のページ（Safariなど）で、ブックマーク「サ活を読み取る」を押して「コピー」してから、下のボタンを押します。</p>
     <button class="btn wide" id="pasteBtn">コピーした内容を貼り付けて更新</button>
     <div class="hint" style="margin-top:8px">iPhoneでは、ボタンを押すと「貼り付け」と書かれた小さな表示が出ることがあります。それを押してください。</div>
@@ -599,8 +600,8 @@ async function load() {
   }
   // ボタン・ラベル
   $('#exportBtn').hidden = mode !== 'server';
-  $('#sync .lbl').textContent = mode === 'local' ? 'データを更新' : '取り込む';
-  $('#sync').setAttribute('aria-label', mode === 'local' ? 'データを更新' : '取り込み');
+  $('#sync .lbl').textContent = mode === 'local' ? 'Add Data' : '取り込む';
+  $('#sync').setAttribute('aria-label', mode === 'local' ? 'Add Data' : '取り込み');
   $('#sync').disabled = mode === 'demo';
   // アバター
   const pr = state.meta.profile || {}, av = $('#avatar');
@@ -617,7 +618,7 @@ async function load() {
   else if (!state.checkins.length) {
     setBanner(mode === 'server'
       ? 'まだデータがありません。保存したHTMLを <code>data/import</code> に入れて、右上の「取り込む」を押してください。'
-      : 'まだデータがありません。右上の「データを更新」から、サウナイキタイのページを読み取って追加するか、Macで書き出した <b>sauna-data.json</b> を読み込んでください。<br><a href="guide.html">データの追加の仕方（画像つき）</a> ・ <a href="?demo=1">デモ画面を見る</a>');
+      : 'まだデータがありません。右上の「＋」（Add Data）から、サウナイキタイのページを読み取って追加するか、Macで書き出した <b>sauna-data.json</b> を読み込んでください。<br><a href="guide.html">データの追加の仕方（画像つき）</a> ・ <a href="?demo=1">デモ画面を見る</a>');
   }
   ['#fyear', '#pyear', '#dyear'].forEach((x) => yearOptions($(x)));
   renderAll();
