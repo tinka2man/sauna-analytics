@@ -185,6 +185,16 @@ h2 .push{margin-left:auto}
 .mapcard.play .v{animation-play-state:running}
 @media (prefers-reduced-motion:reduce){.mc-map .v{animation:none}}
 
+/* サ活カレンダー */
+.calsum{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.calsum span{background:var(--blue-l);color:var(--blue-d);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700}
+.calbox svg{display:block;max-width:100%}
+.calbox rect[data-d]{cursor:pointer}
+.callegend{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-top:6px;font-size:11px;color:var(--sub)}
+.callegend i{width:11px;height:11px;border-radius:3px;display:block}
+.caldetail{margin:8px 0 0;min-height:22px;font-size:13px;line-height:1.6}
+.caldetail small{color:var(--sub)}
+
 /* 温度の分布 */
 .tctl{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .tsum{margin:0 0 6px;font-size:12px;line-height:1.6;color:var(--sub)}
@@ -358,6 +368,16 @@ footer{display:none;color:var(--sub);font-size:10.5px;line-height:1.6;text-align
     <div class="card">
       <h2>都道府県の割合<select class="sel push" id="dyear"></select></h2>
       <div class="donut-wrap" id="donut"></div>
+    </div>
+  </div>
+
+  <div class="row" id="cal">
+    <div class="card calcard">
+      <h2>サ活カレンダー<select class="sel push" id="cyear"></select></h2>
+      <div class="calsum" id="calsum"></div>
+      <div class="calbox" id="calbox"></div>
+      <div class="callegend">少ない<i style="background:#eceef4"></i><i style="background:#a9c8fb"></i><i style="background:#5a9bff"></i><i style="background:#0051e0"></i>多い</div>
+      <p class="caldetail" id="caldetail"></p>
     </div>
   </div>
 
@@ -675,6 +695,75 @@ function renderMap() {
   else start();
 })();
 
+/* サ活カレンダー（草グラフ風）: 1日1マス・月曜はじまり。幅が狭いときは、1〜6月と7〜12月の2段にする */
+let calSel = null;
+const pad2 = (n) => String(n).padStart(2, '0');
+const dkey = (y, m, d) => `${y}-${pad2(m + 1)}-${pad2(d)}`;   // m: 0〜11
+const dnum = (k) => Math.round(Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10)) / 86400000);
+function calBlock(year, m0, m1) {
+  const start = new Date(year, m0, 1), off = (start.getDay() + 6) % 7;   // 月曜=0
+  const cells = [], labels = [];
+  for (let m = m0; m <= m1; m++) {
+    const dim = new Date(year, m + 1, 0).getDate();
+    for (let d = 1; d <= dim; d++) { const idx = Math.round((new Date(year, m, d) - start) / 86400000) + off; cells.push({ key: dkey(year, m, d), col: Math.floor(idx / 7), row: idx % 7 }); }
+    labels.push({ col: Math.floor((Math.round((new Date(year, m, 1) - start) / 86400000) + off) / 7), m });
+  }
+  return { cells, labels, weeks: cells[cells.length - 1].col + 1 };
+}
+function renderCal() {
+  const box = $('#calbox'); if (!box) return;
+  const dated = state.checkins.filter((c) => c.date), sel = $('#cyear'), cur = sel.value;
+  const years = [...new Set(dated.map((c) => c.date.slice(0, 4)))].sort().reverse();
+  if (!years.length) years.push(String(new Date().getFullYear()));
+  sel.innerHTML = years.map((y) => `<option value="${y}">${y}年</option>`).join('');
+  sel.value = years.includes(cur) ? cur : years[0];
+  const year = +sel.value, byDay = new Map();
+  dated.forEach((c) => { if (c.date.startsWith(year + '-')) { if (!byDay.has(c.date)) byDay.set(c.date, []); byDay.get(c.date).push(c); } });
+  if (calSel && !calSel.startsWith(year + '-')) calSel = null;
+  const now = new Date(), todayKey = dkey(now.getFullYear(), now.getMonth(), now.getDate());
+  // 上の数字
+  const keys = [...byDay.keys()].sort(), sum = $('#calsum');
+  if (!keys.length) sum.innerHTML = '<span>この年のサ活は、まだありません</span>';
+  else {
+    const days = keys.map(dnum); let run = 1, best = 1;
+    for (let i = 1; i < days.length; i++) { run = days[i] - days[i - 1] === 1 ? run + 1 : 1; best = Math.max(best, run); }
+    const first = dated.map((c) => c.date).sort()[0];
+    const s0 = Math.max(dnum(`${year}-01-01`), dnum(first)), e0 = Math.min(dnum(`${year}-12-31`), dnum(todayKey));
+    let gap = Math.max(0, days[0] - s0, e0 - days[days.length - 1]);
+    for (let i = 1; i < days.length; i++) gap = Math.max(gap, days[i] - days[i - 1] - 1);
+    const mc = Array(12).fill(0); keys.forEach((k) => { mc[+k.slice(5, 7) - 1]++; });
+    const mm = mc.indexOf(Math.max(...mc));
+    sum.innerHTML = `<span>サ活した日 ${keys.length}日</span><span>最長連続 ${best}日</span><span>一番多い月 ${mm + 1}月（${mc[mm]}日）</span><span>最長ブランク ${gap}日</span>`;
+  }
+  // 配置: 幅が足りれば1年を1段、足りなければ2段
+  const W = Math.max(220, box.clientWidth || 600), LM = 22, TM = 18;
+  const one = calBlock(year, 0, 11), single = Math.floor((W - LM) / one.weeks) >= 11;
+  const blocks = single ? [one] : [calBlock(year, 0, 5), calBlock(year, 6, 11)];
+  const wk = Math.max(...blocks.map((b) => b.weeks)), p = Math.max(7, Math.min(18, Math.floor((W - LM) / wk)));
+  const colorOf = (n) => n >= 3 ? '#0051e0' : n === 2 ? '#5a9bff' : n === 1 ? '#a9c8fb' : '#eceef4';
+  const bh = TM + 7 * p, H = blocks.length * bh + (blocks.length - 1) * 10;
+  let svg = '';
+  blocks.forEach((b, bi) => {
+    const top = bi * (bh + 10);
+    ['月', '水', '金'].forEach((w, i) => { svg += `<text x="${LM - 6}" y="${top + TM + i * 2 * p + p - 3}" text-anchor="end" font-size="10" fill="#8a94ab">${w}</text>`; });
+    b.labels.forEach((l) => { svg += `<text x="${LM + l.col * p}" y="${top + 11}" font-size="10" fill="#8a94ab">${l.m + 1}月</text>`; });
+    b.cells.forEach((c) => {
+      const n = (byDay.get(c.key) || []).length, fut = c.key > todayKey, on = c.key === calSel;
+      svg += `<rect data-d="${c.key}" x="${LM + c.col * p}" y="${top + TM + c.row * p}" width="${p - 2}" height="${p - 2}" rx="${p > 12 ? 3 : 2}" fill="${colorOf(n)}"${fut ? ' fill-opacity=".45"' : ''}${on ? ' stroke="#1f2a44" stroke-width="2"' : ''}/>`;
+    });
+  });
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${year}年のサ活カレンダー。サ活した日は${keys.length}日">${svg}</svg>`;
+  // 選んだ日の中身（常時表示の欄）
+  const det = $('#caldetail');
+  if (!calSel) det.innerHTML = '<small>マスを選ぶと、その日のサ活が表示されます。</small>';
+  else {
+    const list = byDay.get(calSel) || [], d = new Date(+calSel.slice(0, 4), +calSel.slice(5, 7) - 1, +calSel.slice(8, 10));
+    det.innerHTML = `<b>${calSel.slice(0, 4)}/${+calSel.slice(5, 7)}/${+calSel.slice(8, 10)}（${'日月火水木金土'[d.getDay()]}）</b>　` + (list.length ? list.map((c) => esc(c.facilityName)).join(' / ') : '<small>この日のサ活は、ありません。</small>');
+  }
+}
+$('#calbox').onclick = (e) => { const r = e.target.closest ? e.target.closest('rect[data-d]') : null; if (!r) return; calSel = r.dataset.d; renderCal(); };
+$('#cyear').onchange = () => { calSel = null; renderCal(); };
+
 /* 温度の分布: 1℃きざみの回数（薄い棒）と、なめらかな曲線。一番多い温度を常時表示 */
 const TEMP_CFG = { sauna: { h: 1.6, label: 'サウナ室', pad: 5, align: 5 }, water: { h: 0.9, label: '水風呂', pad: 3, align: 2 } };   // 表示範囲 = 入力の最低〜最高の前後(pad)を、alignの倍数に丸めたもの
 let tKind = 'sauna';
@@ -714,9 +803,9 @@ function renderTemp() {
   const ranked = bins.map((c, i) => [c, cfg.min + i]).filter((a) => a[0] > 0).sort((a, b) => b[0] - a[0] || a[1] - b[1]).slice(0, 3);
   top.innerHTML = ranked.map((a, i) => `<span>${i + 1}位　${a[1]}℃　${a[0]}回</span>`).join('');
 }
-let rzT; window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(renderTemp, 150); });
+let rzT; window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { renderTemp(); renderCal(); }, 150); });
 
-function renderAll() { renderCards(); renderYearly(); renderDonut(); renderRanks(); renderDist(); renderStats(); renderRepeat(); renderMap(); renderTemp(); fitBottom(); }
+function renderAll() { renderCards(); renderYearly(); renderDonut(); renderRanks(); renderDist(); renderStats(); renderRepeat(); renderMap(); renderTemp(); renderCal(); fitBottom(); }
 
 /* ---- データの取得元 ----
    server: Macで npm start したとき（/api/state がある）。保存済みHTMLの取り込みと、iPhone用の書き出しができる
