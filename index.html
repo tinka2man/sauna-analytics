@@ -705,7 +705,7 @@ async function load() {
   else if (!state.checkins.length) {
     setBanner(mode === 'server'
       ? 'まだデータがありません。保存したHTMLを <code>data/import</code> に入れて、右上の「取り込む」を押してください。'
-      : 'まだデータがありません。右上の「＋」（Add Data）から、サウナイキタイのページを読み取って追加するか、Macで書き出した <b>sauna-data.json</b> を読み込んでください。<br><a href="guide.html">データの追加の仕方（画像つき）</a> ・ <a href="?demo=1">デモ画面を見る</a>');
+      : '<b>まだデータがありません。</b><br>はじめに「データの追加の仕方」をご覧のうえ、次の<span style="white-space:nowrap">2つの準備</span>をお願いします。<br><b>Step 1</b>　ホーム画面に追加し、ブックマークを作る<br><b>Step 2</b>　サ活をアプリに追加する<br><a href="guide.html">データの追加の仕方（画像つき）</a> ・ <a href="?demo=1">デモ画面を見る</a>');
   }
   ['#fyear', '#pyear', '#dyear', '#myear', '#wyear'].forEach((x) => yearOptions($(x)));
   renderAll();
