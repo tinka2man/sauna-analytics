@@ -687,8 +687,8 @@ async function load() {
   }
   // ボタン・ラベル
   $('#exportBtn').hidden = mode !== 'server';
-  $('#sync .lbl').textContent = mode === 'local' ? 'Add Data' : '取り込む';
-  $('#sync').setAttribute('aria-label', mode === 'local' ? 'Add Data' : '取り込み');
+  $('#sync .lbl').textContent = mode === 'server' ? '取り込む' : 'Add Data';
+  $('#sync').setAttribute('aria-label', mode === 'server' ? '取り込み' : 'Add Data');
   $('#sync').disabled = mode === 'demo';
   // アバター
   const pr = state.meta.profile || {}, av = $('#avatar');
