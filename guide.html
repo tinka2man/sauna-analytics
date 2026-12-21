@@ -41,6 +41,18 @@ details p{margin:8px 0 0;font-size:14px}
 code{background:var(--blue-l);border-radius:6px;padding:1px 6px;font-size:.9em}
 .toc{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
 .toc a{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;color:var(--blue);text-decoration:none}
+.stepno{display:inline-block;background:var(--blue);color:#fff;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:800;margin-right:8px;vertical-align:2px;white-space:nowrap}
+.partbar{display:flex;align-items:center;gap:14px;background:var(--blue);color:#fff;border-radius:18px;padding:14px 16px;margin:40px 0 0}
+.partbar span{width:34px;height:34px;border-radius:50%;background:#fff;color:var(--blue);display:grid;place-items:center;font-weight:800;font-size:18px;flex:none}
+.partbar b{display:block;font-size:17px;line-height:1.4}
+.partbar small{display:block;font-size:12px;opacity:.92;line-height:1.5}
+.partbar + h2{margin-top:18px}
+.parts{display:grid;gap:10px;margin-top:12px}
+.parts a{display:flex;align-items:flex-start;gap:12px;background:var(--blue-l);border-radius:14px;padding:12px 14px;text-decoration:none;color:var(--ink)}
+.parts a .pn{width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px;flex:none}
+.parts a b{display:block;font-size:15px;line-height:1.5}
+.parts a small{display:block;font-size:11.5px;color:var(--sub);line-height:1.7}
+.sub{display:inline-block;background:#fff;border:1px solid var(--line);color:var(--sub);border-radius:999px;padding:1px 10px;font-size:12px;font-weight:700;margin-right:8px;vertical-align:2px}
 </style>
 </head>
 <body>
@@ -51,15 +63,29 @@ code{background:var(--blue-l);border-radius:6px;padding:1px 6px;font-size:.9em}
 
   <div class="card">
     <b>全体の流れ</b>
-    <div class="flow">
-      <div>① 読み取る<small>Safariで<br>ブックマーク</small></div><i>›</i>
-      <div>② コピー<small>小窓の<br>「コピー」</small></div><i>›</i>
-      <div>③ 追加<small>アプリで<br>貼り付け</small></div>
+    <div class="parts">
+      <a href="#part1"><span class="pn">1</span><div><b>利用に向けた準備</b><small>Step 1-1　ホーム画面に追加する<br>Step 1-2　最初の1回だけブックマークを作る</small></div></a>
+      <a href="#part2"><span class="pn">2</span><div><b>記録を貯める</b><small>Step 2-1　新しいサ活を追加する<br>Step 2-2　全件を入れるために手動で行う</small></div></a>
     </div>
-    <div class="toc"><a href="#first">最初の1回</a><a href="#update">更新するとき</a><a href="#all">全件を入れる</a><a href="#faq">困ったとき</a><a href="#backup">バックアップ</a></div>
+    <div class="toc"><a href="#faq">困ったとき</a><a href="#backup">バックアップ</a></div>
   </div>
 
-  <h2 id="first">最初の1回だけ: ブックマークを作る</h2>
+  <div class="partbar" id="part1"><span>1</span><div><b>利用に向けた準備</b><small>最初の1回だけ行います。このあとは、不要です。</small></div></div>
+  <h2 id="install"><span class="stepno">Step 1-1</span>ホーム画面に追加する</h2>
+  <div class="card">
+    <p style="margin-top:0">最初に、アプリをiPhoneの「ホーム画面」に追加します。追加すると、ブラウザの枠が消えて、アプリのように全画面で開けます。データも、このアプリの中に保存されます。</p>
+    <ol class="steps">
+      <li><b>Safariでアプリを開く。</b><br>iPhoneの<b>Safari</b>で、このアプリのURLを開きます。LINEなど、ほかのアプリの中のブラウザでは、追加できません。<br><a href="./" style="color:var(--blue);font-weight:700;text-decoration:none">アプリを開く ›</a></li>
+      <li><b>共有メニューを開く。</b><br>画面の下のバーにある、共有ボタン（四角から矢印が出ているマーク）を押します。見当たらないときは、アドレスバーの左の「≡」か、「…」を押して、メニューの中の「共有」を選びます。
+        <figure><img src="guide/step-home-share.png" alt="共有メニューを開いた画面" loading="lazy" onerror="this.closest('figure').remove()"></figure></li>
+      <li><b>「ホーム画面に追加」を選ぶ。</b><br>共有メニューを<b>下へスクロール</b>すると、「ホーム画面に追加」が出てきます。それを押して、「Webアプリとして開く」のスイッチが出たら、<b>オンのまま</b>にして、右上の「追加」を押します。
+        <figure><img src="guide/step-home-add.png" alt="ホーム画面に追加する画面" loading="lazy" onerror="this.closest('figure').remove()"></figure></li>
+      <li><b>ホーム画面のアイコンから開く。</b><br>ホーム画面にできたアイコンを押して、アプリとして開きます。Safariのタブは、閉じて大丈夫です。今後は、いつも、このアイコンから開きます。
+        <div class="note red"><b>データの追加は、必ず、ホーム画面のアイコンから開いたアプリで行ってください。</b>Safariで開いたときと、ホーム画面のアプリとでは、保存されるデータが別々です。先にSafariで入れたデータは、ホーム画面のアプリには引き継がれません。</div></li>
+    </ol>
+  </div>
+
+  <h2 id="first"><span class="stepno">Step 1-2</span>最初の1回だけ、ブックマークを作る</h2>
   <div class="card">
     <ol class="steps">
       <li><b>アプリでコードをコピーする。</b><br>アプリの右上の<b>「＋」ボタン（Add Data）</b>→「ブックマークの作り方」を開き、<b>「コードをコピー」</b>を押します。
@@ -72,7 +98,18 @@ code{background:var(--blue-l);border-radius:6px;padding:1px 6px;font-size:.9em}
     </ol>
   </div>
 
-  <h2 id="update">更新するとき（新しいサ活を追加する）</h2>
+  <div class="partbar" id="part2"><span>2</span><div><b>記録を貯める</b><small>サ活を、アプリに追加していきます。</small></div></div>
+  <div class="card" style="margin-top:14px">
+    <b>追加の流れ</b>
+    <div class="flow">
+      <div>① 読み取る<small>Safariで<br>ブックマーク</small></div><i>›</i>
+      <div>② コピー<small>小窓の<br>「コピー」</small></div><i>›</i>
+      <div>③ 追加<small>アプリで<br>貼り付け</small></div>
+    </div>
+    <div class="note" style="margin-bottom:0">初めて使うときは、先に <a href="#all" style="color:var(--blue);font-weight:700">Step 2-2</a> で、これまでのサ活を全件入れます。そのあとは、Step 2-1 で、新しいサ活だけを足していきます。</div>
+  </div>
+
+  <h2 id="update"><span class="stepno">Step 2-1</span>新しいサ活を追加する</h2>
   <div class="card">
     <ol class="steps">
       <li><b>自分のサ活一覧を開く。</b><br>Safariで、サウナイキタイの自分のページ（<code>sauna-ikitai.com/saunners/自分のID</code>）を開きます。新しいサ活は、一番上のページに並びます。</li>
@@ -89,7 +126,7 @@ code{background:var(--blue-l);border-radius:6px;padding:1px 6px;font-size:.9em}
     <div class="note">週に1回など、好きなタイミングで大丈夫です。たまっても、ページ数が増えるだけで、取りこぼしはありません。</div>
   </div>
 
-  <h2 id="all">全件を入れるとき（最初のデータ）</h2>
+  <h2 id="all"><span class="stepno">Step 2-2</span>全件を入れるために、手動で行う</h2>
   <div class="card">
     <p style="margin-top:0">サ活が多いと、1ページ20件ずつなので、ページ数ぶんの読み取りが必要です。次のコツで、手間を減らせます。</p>
     <ol class="steps">
@@ -100,14 +137,14 @@ code{background:var(--blue-l);border-radius:6px;padding:1px 6px;font-size:.9em}
     <div class="note">途中で止めても、そこまでの分は、アプリに残ります。何度繰り返しても、重複は増えません。</div>
   </div>
 
-  <h2 id="faq">うまくいかないとき</h2>
+  <h2 id="faq"><span class="sub">補足</span>困ったとき</h2>
   <details><summary>「新しいサ活はありません」と出る</summary><p>次のページを読み取ったのにこの表示なら、小窓の<b>「コピー」</b>を押せていない可能性があります。以前コピーした内容が残っていて、それがもう一度貼られています。確認画面の「コピーした内容」の日付の範囲と、「◯分前にコピー」を見て、新しい内容か確かめられます。</p></details>
   <details><summary>「貼り付け」の欄が出て、自動で読み取れない</summary><p>iPhoneでは、ボタンを押すと、「貼り付け」と書かれた小さな表示が出ることがあります。それを押してください。出ないときは、下の欄をタップして（全部選択されます）、貼り付けて「この内容を確認」を押します。</p></details>
   <details><summary>ブックマークを押しても小窓が出ない</summary><p>ページを開いた状態で、<b>アドレスバーをタップ</b>してから、ブックマークを開いて押してください。また、自分のサ活一覧のページ（<code>/saunners/数字</code>）を開いているか確認してください。</p></details>
   <details><summary>「読み取れませんでした」と出る</summary><p>サ活が並んでいる、自分の一覧ページで押してください。トップページや、サ活の個別のページでは、読み取れません。</p></details>
   <details><summary>「別のユーザーのページです」と出る</summary><p>アプリに保存されているデータとは、別の人のページを読み取っています。混ざらないよう、追加を止めています。</p></details>
 
-  <h2 id="backup">バックアップを取っておく</h2>
+  <h2 id="backup"><span class="sub">補足</span>バックアップを取っておく</h2>
   <div class="card">
     <p style="margin-top:0">データは、このiPhoneの中にだけ保存されます。アプリを消すと、なくなるので、ときどきバックアップを書き出しておくと安心です。</p>
     <ol class="steps">
