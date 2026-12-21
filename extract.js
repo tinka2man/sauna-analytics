@@ -44,7 +44,23 @@ function saunaExtract(doc, loc) {
         if (rm) region = rm[1];
       }
     }
-    out[id] = { id: id, date: date, facilityId: fid, facilityName: fname, prefecture: region };
+    var saunaT = [];
+    var waterT = [];
+    var items = card.querySelectorAll('.p-saunaItemSpec_item');
+    for (var u = 0; u < items.length; u++) {
+      var im = items[u].querySelector('img');
+      var alt = im ? (im.getAttribute('alt') || '') : '';
+      var ve = items[u].querySelector('.p-saunaItemSpec_value');
+      var vm = ve ? (ve.textContent || '').match(/(\d+(?:\.\d+)?)\s*℃/) : null;
+      if (!vm) continue;
+      var num = parseFloat(vm[1]);
+      if (alt.indexOf('水風呂') >= 0) waterT.push(num);
+      else if (alt.indexOf('サウナ') >= 0) saunaT.push(num);
+    }
+    var rec = { id: id, date: date, facilityId: fid, facilityName: fname, prefecture: region };
+    if (saunaT.length) rec.saunaTemps = saunaT;
+    if (waterT.length) rec.waterTemps = waterT;
+    out[id] = rec;
     order.push(id);
   });
   var profile = null;

@@ -185,6 +185,13 @@ h2 .push{margin-left:auto}
 .mapcard.play .v{animation-play-state:running}
 @media (prefers-reduced-motion:reduce){.mc-map .v{animation:none}}
 
+/* 温度の分布 */
+.tctl{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tsum{margin:0 0 6px;font-size:12px;line-height:1.6;color:var(--sub)}
+.tchart svg{display:block;width:100%}
+.ttop{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ttop span{background:var(--blue-l);color:var(--blue-d);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700}
+
 /* リピート率ドーナツ */
 .rep-top{display:flex;align-items:center;justify-content:center;gap:12px}
 .rep-side{display:flex;flex-direction:column;align-items:flex-start;gap:2px;font-size:12px;color:var(--sub);min-width:56px}
@@ -235,6 +242,7 @@ h2 .push{margin-left:auto}
 .si .v{font-size:30px;font-weight:800;line-height:1.25;color:var(--ink);white-space:nowrap}
 .si .v small{font-size:14px;font-weight:600;color:var(--sub);margin-left:3px}
 .si.txt .v{font-size:20px;padding-top:6px}
+.si .sc{font-size:11px;color:var(--sub);margin-top:2px;white-space:nowrap}
 .stats{width:100%;border-collapse:collapse;font-size:14px}
 .stats td{padding:12px 4px;border-bottom:1px solid var(--line)}
 .stats td:last-child{text-align:right;font-weight:700;color:var(--blue)}
@@ -368,6 +376,15 @@ footer{display:none;color:var(--sub);font-size:10.5px;line-height:1.6;text-align
     </div>
   </div>
 
+  <div class="row" id="temp">
+    <div class="card tempcard">
+      <h2>温度の分布<span class="tctl"><span class="seg" id="tkind"><button data-k="sauna" class="on">サウナ室</button><button data-k="water">水風呂</button></span><select class="sel" id="tyear"></select></span></h2>
+      <p class="tsum" id="tsum"></p>
+      <div class="tchart" id="tchart"></div>
+      <div class="ttop" id="ttop"></div>
+    </div>
+  </div>
+
   <div class="row r3" id="ranking">
     <div class="card">
       <h2>訪問施設ランキング<select class="sel push" id="fyear"></select></h2>
@@ -456,8 +473,14 @@ function makeDemo() {
     if (d > new Date()) break;
     const f = fac[Math.floor(Math.pow(rnd(), 1.8) * fac.length)];
     const p = (n) => String(n).padStart(2, '0');
-    out.push({ id: String(1000 + i), date: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`, facilityName: f[0], facilityId: f[0], prefecture: f[1],
-      saunaTemp: 85 + Math.round(rnd() * 20), waterTemp: +(14 + rnd() * 6).toFixed(1) });
+    const rec = { id: String(1000 + i), date: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`, facilityName: f[0], facilityId: f[0], prefecture: f[1] };
+    if (rnd() < 0.65) {   // 温度を入力したサ活だけ
+      const rooms = rnd() < 0.15 ? 2 : 1;   // 複数のサウナ室がある施設
+      const SA = [82, 85, 88, 88, 88, 88, 90, 90, 90, 92, 95, 98, 100, 100, 105, 110], WA = [13, 14, 15, 15, 16, 17, 17, 17, 18, 18, 20, 22];
+      rec.saunaTemps = Array.from({ length: rooms }, () => SA[Math.floor(rnd() * SA.length)]);
+      if (rnd() < 0.9) rec.waterTemps = [WA[Math.floor(rnd() * WA.length)] + (rnd() < 0.3 ? 0.5 : 0)];
+    }
+    out.push(rec);
   }
   return out;
 }
@@ -579,8 +602,12 @@ function renderDist() {
 function renderStats() {
   const L = state.checkins, D = withDate().sort((a, b) => a.date.localeCompare(b.date));
   const items = [];   // {l: ラベル, v: 値, u: 単位, txt: 文字(日付など)は小さめの文字サイズ}
-  const metric = (l, key, u, d = 1) => { const v = L.map((c) => c[key]).filter((x) => x != null && !isNaN(x)); if (v.length) items.push({ l, v: fmt(avg(v), d), u }); };
-  metric('平均サウナ温度', 'saunaTemp', '℃'); metric('平均水風呂温度', 'waterTemp', '℃');
+  const tempsOf = (c, key) => { const a = c[key + 'Temps']; if (Array.isArray(a) && a.length) return a; return typeof c[key + 'Temp'] === 'number' ? [c[key + 'Temp']] : []; };
+  const metric = (l, key) => {   // サ活ごとに平均(複数のサウナ室は平均)してから、全体の平均。入力のあったサ活だけが対象
+    const per = L.map((c) => tempsOf(c, key)).filter((a) => a.length).map((a) => avg(a));
+    if (per.length) items.push({ l, v: fmt(avg(per), 1), u: '℃', cap: `入力 ${fmt(per.length)}件の平均` });
+  };
+  metric('平均サウナ温度', 'sauna'); metric('平均水風呂温度', 'water');
   if (D.length > 1) {
     const span = (new Date(D.at(-1).date) - new Date(D[0].date)) / 864e5;
     const uniq = [...new Set(D.map((c) => c.date))]; const gaps = [];
@@ -595,7 +622,7 @@ function renderStats() {
     items.push({ l: '最新のサ活', v: D.at(-1).date.replace(/-/g, '/'), txt: true });
   }
   $('#statgrid').innerHTML = items.length
-    ? items.map((t) => `<div class="si ${t.txt ? 'txt' : ''}"><div class="l">${t.l}</div><div class="v">${esc(t.v)}${t.u ? `<small>${esc(t.u)}</small>` : ''}</div></div>`).join('')
+    ? items.map((t) => `<div class="si ${t.txt ? 'txt' : ''}"><div class="l">${t.l}</div><div class="v">${esc(t.v)}${t.u ? `<small>${esc(t.u)}</small>` : ''}</div>${t.cap ? `<div class="sc">${esc(t.cap)}</div>` : ''}</div>`).join('')
     : '<div class="empty">データがありません</div>';
 }
 
@@ -648,7 +675,48 @@ function renderMap() {
   else start();
 })();
 
-function renderAll() { renderCards(); renderYearly(); renderDonut(); renderRanks(); renderDist(); renderStats(); renderRepeat(); renderMap(); fitBottom(); }
+/* 温度の分布: 1℃きざみの回数（薄い棒）と、なめらかな曲線。一番多い温度を常時表示 */
+const TEMP_CFG = { sauna: { h: 1.6, label: 'サウナ室', pad: 5, align: 5 }, water: { h: 0.9, label: '水風呂', pad: 3, align: 2 } };   // 表示範囲 = 入力の最低〜最高の前後(pad)を、alignの倍数に丸めたもの
+let tKind = 'sauna';
+function renderTemp() {
+  const box = $('#tchart'); if (!box) return;
+  const bc = TEMP_CFG[tKind], key = tKind + 'Temps';
+  const vals = [];
+  filterYear($('#tyear').value).forEach((c) => { const a = Array.isArray(c[key]) && c[key].length ? c[key] : (typeof c[tKind + 'Temp'] === 'number' ? [c[tKind + 'Temp']] : []); a.forEach((v) => vals.push(v)); });
+  const sum = $('#tsum'), top = $('#ttop');
+  if (!vals.length) { sum.textContent = ''; top.innerHTML = ''; box.innerHTML = `<div class="empty">${bc.label}の温度を入力したサ活がありません。サ活に温度を入力すると、ここに分布が表示されます。</div>`; return; }
+  const rv = vals.map((v) => Math.round(v)), lo = Math.min(...rv), hi = Math.max(...rv);
+  const min = Math.floor((lo - bc.pad) / bc.align) * bc.align, max = Math.ceil((hi + bc.pad) / bc.align) * bc.align;
+  const tick = [1, 2, 4, 5, 10].find((t) => (max - min) / t <= 6) || 10;
+  const cfg = { ...bc, min, max, tick };
+  const n = max - min + 1, bins = Array(n).fill(0);
+  rv.forEach((r) => { bins[r - min]++; });
+  sum.innerHTML = `${cfg.label}の温度 ${vals.length}件（最低 ${lo}℃〜最高 ${hi}℃）。複数の部屋は、それぞれ1件と数えます。<br>棒は実際の回数（1℃きざみ）、曲線は全体の形です。`;
+  const W = Math.max(220, box.clientWidth || 600), H = W < 500 ? 220 : 260, L = 34, R = 12, T = 34, B = 28, pw = W - L - R, ph = H - T - B;
+  const maxC = Math.max(...bins), niceTop = (v) => { const st = [1, 2, 5, 10, 20, 25, 50, 100, 200, 500]; for (const s of st) if (v <= s * 4) return s * 4; return Math.ceil(v / 100) * 100; };
+  const yMax = niceTop(maxC * 1.2), X = (t) => L + (t - cfg.min) / (cfg.max - cfg.min) * pw, Y = (c) => T + ph - c / yMax * ph;
+  // なめらかな曲線（各温度の回数を、ガウス関数で、ならす）
+  const dens = (t) => { let s = 0; for (let i = 0; i < n; i++) { if (bins[i]) { const z = (t - (cfg.min + i)) / cfg.h; s += bins[i] * Math.exp(-0.5 * z * z) / (cfg.h * Math.sqrt(2 * Math.PI)); } } return s; };
+  const raw = []; for (let t = cfg.min; t <= cfg.max + 1e-9; t += 0.25) raw.push([t, dens(t)]);
+  const kmax = Math.max(...raw.map((r) => r[1])) || 1, kscale = maxC / kmax;   // 曲線の山の高さを、一番高い棒に合わせる
+  const pts = raw.map((r) => [X(r[0]), Y(Math.min(r[1] * kscale, yMax))]);
+  const line = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+  const base = T + ph, area = `${line} L${X(cfg.max).toFixed(1)},${base} L${X(cfg.min).toFixed(1)},${base} Z`;
+  const bw = pw / (n - 1) * 0.62;
+  const bars = bins.map((c, i) => c ? `<rect x="${(X(cfg.min + i) - bw / 2).toFixed(1)}" y="${Y(c).toFixed(1)}" width="${bw.toFixed(1)}" height="${(base - Y(c)).toFixed(1)}" rx="2" fill="#0051e0" fill-opacity=".13"/>` : '').join('');
+  let grid = '', xl = '';
+  for (let k = 0; k <= 4; k++) { const v = yMax * k / 4, y = Y(v); grid += `<line x1="${L}" x2="${W - R}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#e8ecf4" stroke-dasharray="3 4"/><text x="${L - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#8a94ab">${Math.round(v)}</text>`; }
+  for (let t = Math.ceil(cfg.min / cfg.tick) * cfg.tick; t <= cfg.max; t += cfg.tick) { const last = X(t) > W - R - 18; xl += `<text x="${(X(t) + (last ? 6 : 0)).toFixed(1)}" y="${H - 8}" text-anchor="${last ? 'end' : 'middle'}" font-size="11" fill="#8a94ab">${t}℃</text>`; }
+  const mi = bins.indexOf(maxC), mt = cfg.min + mi, mx = X(mt), my = Y(maxC);
+  const lx = Math.min(Math.max(mx, L + 38), W - R - 38);
+  const peak = `<line x1="${mx.toFixed(1)}" x2="${mx.toFixed(1)}" y1="${my.toFixed(1)}" y2="${base}" stroke="#0051e0" stroke-dasharray="3 3" stroke-opacity=".5"/><circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="4.5" fill="#fff" stroke="#0051e0" stroke-width="2.5"/><text x="${lx.toFixed(1)}" y="${(my - 12).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="800" fill="#1f2a44">${mt}℃ ${maxC}回</text>`;
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${cfg.label}の温度の分布。最も多いのは${mt}℃（${maxC}回）"><defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0051e0" stop-opacity=".22"/><stop offset="1" stop-color="#0051e0" stop-opacity=".02"/></linearGradient></defs>${grid}${bars}<path d="${area}" fill="url(#tg)"/><path d="${line}" fill="none" stroke="#0051e0" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><line x1="${L}" x2="${W - R}" y1="${base}" y2="${base}" stroke="#d9e0ee"/>${xl}${peak}<text x="${L - 8}" y="${T - 12}" text-anchor="end" font-size="11" fill="#8a94ab">回</text></svg>`;
+  const ranked = bins.map((c, i) => [c, cfg.min + i]).filter((a) => a[0] > 0).sort((a, b) => b[0] - a[0] || a[1] - b[1]).slice(0, 3);
+  top.innerHTML = ranked.map((a, i) => `<span>${i + 1}位　${a[1]}℃　${a[0]}回</span>`).join('');
+}
+let rzT; window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(renderTemp, 150); });
+
+function renderAll() { renderCards(); renderYearly(); renderDonut(); renderRanks(); renderDist(); renderStats(); renderRepeat(); renderMap(); renderTemp(); fitBottom(); }
 
 /* ---- データの取得元 ----
    server: Macで npm start したとき（/api/state がある）。保存済みHTMLの取り込みと、iPhone用の書き出しができる
@@ -707,7 +775,7 @@ async function load() {
       ? 'まだデータがありません。保存したHTMLを <code>data/import</code> に入れて、右上の「取り込む」を押してください。'
       : '<b>まだデータがありません。</b><br>はじめに「データの追加の仕方」をご覧のうえ、次の<span style="white-space:nowrap">2つの準備</span>をお願いします。<br><b>Step 1</b>　ホーム画面に追加し、ブックマークを作る<br><b>Step 2</b>　サ活をアプリに追加する<br><a href="guide.html">データの追加の仕方（画像つき）</a> ・ <a href="?demo=1">デモ画面を見る</a>');
   }
-  ['#fyear', '#pyear', '#dyear', '#myear', '#wyear'].forEach((x) => yearOptions($(x)));
+  ['#fyear', '#pyear', '#dyear', '#myear', '#wyear', '#tyear'].forEach((x) => yearOptions($(x)));
   renderAll();
   registerSW();
 }
@@ -748,7 +816,7 @@ $('#file').onchange = async (e) => {
     if (d.format !== 'sauna-ikitai-analytics' || !Array.isArray(d.checkins)) throw new Error('Sauna Analytics の書き出しファイルではありません');
     const data = {
       format: d.format, version: d.version || 1, exportedAt: d.exportedAt || new Date().toISOString(), userId: d.userId || '', profile: d.profile || null,
-      checkins: d.checkins.map((c) => ({ id: String(c.id), date: c.date || null, facilityId: c.facilityId || null, facilityName: c.facilityName || '', prefecture: c.prefecture || null })),
+      checkins: d.checkins.map((c) => normCard(c)),
     };
     let saved = true;
     try { await kvSet('data', data); if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch { saved = false; }
@@ -764,7 +832,16 @@ function openSheet() { sheet.hidden = false; $('#pasteArea').value = ''; $('#pre
 function closeSheet() { sheet.hidden = true; $('#pasteArea').value = ''; document.body.style.overflow = ''; pending = null; }
 $('#sheetClose').onclick = closeSheet; $('#sheetBg').onclick = closeSheet;
 
-const normCard = (c) => ({ id: String(c.id), date: c.date || null, facilityId: c.facilityId || null, facilityName: c.facilityName || '', prefecture: c.prefecture || null });
+const numsOf = (a) => Array.isArray(a) ? a.map(Number).filter((n) => Number.isFinite(n) && n > 0 && n < 300) : [];
+const sameT = (a, b) => JSON.stringify(a || []) === JSON.stringify(b || []);
+const tempText = (c) => [c.saunaTemps && c.saunaTemps.length ? `サ ${c.saunaTemps.join('・')}℃` : '', c.waterTemps && c.waterTemps.length ? `水 ${c.waterTemps.join('・')}℃` : ''].filter(Boolean).join(' / ');
+const normCard = (c) => {
+  const o = { id: String(c.id), date: c.date || null, facilityId: c.facilityId || null, facilityName: c.facilityName || '', prefecture: c.prefecture || null };
+  const sa = numsOf(c.saunaTemps), wa = numsOf(c.waterTemps);
+  if (sa.length) o.saunaTemps = sa;
+  if (wa.length) o.waterTemps = wa;
+  return o;
+};
 function parseUpdateText(text) {
   text = String(text || '');
   const key = '{"format":"sauna-ikitai-analytics-update"';
@@ -788,16 +865,21 @@ async function previewUpdate(up) {
   const fresh = valid.filter((c) => !have.has(c.id));
   const skipped = up.cards.length - valid.length;
   const fill = valid.filter((c) => have.has(c.id) && !have.get(c.id).prefecture && c.prefecture).length;
+  const tempList = valid.filter((c) => have.has(c.id) && (c.saunaTemps || c.waterTemps) && (!sameT(have.get(c.id).saunaTemps, c.saunaTemps) || !sameT(have.get(c.id).waterTemps, c.waterTemps)));
+  const tempFill = tempList.length;
   pending = up;
   const ds = valid.map((c) => c.date).sort();
   const age = up.extractedAt ? Math.max(0, Math.round((Date.now() - new Date(up.extractedAt)) / 60000)) : null;
   const ageText = age == null ? '' : age < 1 ? '（いまコピー）' : age < 60 ? `（${age}分前にコピー）` : `（${Math.floor(age / 60)}時間前にコピー）`;
   const rangeLine = ds.length ? `<div style="font-size:12px;color:var(--sub);margin-top:6px">コピーした内容: ${dispDate(ds[0])} 〜 ${dispDate(ds.at(-1))} ${ageText}</div>` : '';
-  if (!fresh.length && !fill) return showPv(`新しいサ活はありません（読み取り ${up.cards.length} 件はすべて登録済み）。` + (skipped ? `<br>日付や施設名を読み取れなかった ${skipped} 件があります。` : '') + rangeLine
+  if (!fresh.length && !fill && !tempFill) return showPv(`新しいサ活はありません（読み取り ${up.cards.length} 件はすべて登録済み）。` + (skipped ? `<br>日付や施設名を読み取れなかった ${skipped} 件があります。` : '') + rangeLine
     + `<div style="font-size:12px;margin-top:8px">次のページを読み取ったのにこの表示になるときは、サイトで「サ活を読み取る」→ <b>「コピー」</b>の順に押せていない可能性があります（以前コピーした内容が残っています）。</div>`);
-  const list = fresh.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5)
-    .map((c) => `<li>${dispDate(c.date)} ${esc(c.facilityName)} <small>${esc(c.prefecture || '地域不明')}</small></li>`).join('');
-  showPv(`<b>新しいサ活 ${fresh.length} 件</b>（登録済み ${valid.length - fresh.length} 件` + (skipped ? ` / 読み取れず ${skipped} 件` : '') + `）${rangeLine}<ul>${list}</ul>${fresh.length > 5 ? '<small>ほか…</small>' : ''}
+  const showList = fresh.length ? fresh : tempList;
+  const list = showList.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5)
+    .map((c) => `<li>${dispDate(c.date)} ${esc(c.facilityName)} <small>${esc(c.prefecture || '地域不明')}${tempText(c) ? ' ・ ' + esc(tempText(c)) : ''}</small></li>`).join('');
+  const head = fresh.length ? `<b>新しいサ活 ${fresh.length} 件</b>（登録済み ${valid.length - fresh.length} 件` + (skipped ? ` / 読み取れず ${skipped} 件` : '') + `）` : `<b>温度を追加できるサ活 ${tempFill} 件</b>（新しいサ活はありません）`;
+  const tempLine = fresh.length && tempFill ? `<div style="font-size:12px;color:var(--sub);margin-top:4px">登録済みのうち、温度を追加できるサ活: ${tempFill} 件</div>` : '';
+  showPv(`${head}${tempLine}${rangeLine}<ul>${list}</ul>${showList.length > 5 ? '<small>ほか…</small>' : ''}
     <div class="row-btns"><button class="btn" id="commitBtn">追加する</button><button class="btn ghost" id="cancelBtn">キャンセル</button></div>`);
   $('#commitBtn').onclick = commitUpdate; $('#cancelBtn').onclick = () => { pending = null; $('#preview').innerHTML = ''; };
 }
@@ -809,11 +891,18 @@ async function commitUpdate() {
   const regionByFac = {};
   data.checkins.forEach((c) => { if (c.facilityId && c.prefecture) regionByFac[c.facilityId] = c.prefecture; });
   up.cards.forEach((c) => { if (c.facilityId && c.prefecture) regionByFac[c.facilityId] = c.prefecture; });
-  let added = 0;
+  let added = 0, tempAdded = 0;
   for (const c of up.cards) {
     if (!c.date || !c.facilityName) continue;
     const ex = have.get(c.id);
-    if (ex) { if (!ex.prefecture && c.prefecture) ex.prefecture = c.prefecture; continue; }
+    if (ex) {
+      if (!ex.prefecture && c.prefecture) ex.prefecture = c.prefecture;
+      let touched = false;   // 温度: 入力のあるときだけ反映（入力のない読み取りで、既存の温度を消さない）
+      if (c.saunaTemps && !sameT(ex.saunaTemps, c.saunaTemps)) { ex.saunaTemps = c.saunaTemps; touched = true; }
+      if (c.waterTemps && !sameT(ex.waterTemps, c.waterTemps)) { ex.waterTemps = c.waterTemps; touched = true; }
+      if (touched) tempAdded++;
+      continue;
+    }
     const rec = { ...c, prefecture: c.prefecture || regionByFac[c.facilityId] || null };
     data.checkins.push(rec); have.set(c.id, rec); added++;
   }
@@ -823,7 +912,7 @@ async function commitUpdate() {
   data.exportedAt = new Date().toISOString();
   try { await kvSet('data', data); if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); }
   catch { return showPv('この端末に保存できませんでした（プライベートブラウズでは保存されません）。', true); }
-  closeSheet(); await load(); setBanner(`${added} 件を追加しました（合計 ${data.checkins.length} 件）`);
+  closeSheet(); await load(); setBanner(`${added} 件を追加しました` + (tempAdded ? `（温度を ${tempAdded} 件に反映）` : '') + `（合計 ${data.checkins.length} 件）`);
 }
 
 async function runPreview(fn) { try { await previewUpdate(fn()); } catch (e) { showPv(esc(e.message), true); } }
@@ -882,6 +971,8 @@ $('#fileHtml').onchange = async (e) => {
 $('#dyear').onchange = renderDonut;
 $('#myear').onchange = renderDist;
 $('#wyear').onchange = renderDist;
+$('#tyear').onchange = renderTemp;
+$('#tkind').onclick = (e) => { const k = e.target.dataset.k; if (!k) return; tKind = k; [...$('#tkind').children].forEach((b) => b.classList.toggle('on', b.dataset.k === k)); renderTemp(); };
 $('#fyear').onchange = () => { facLimit = 10; renderRanks(); };
 $('#pyear').onchange = () => { prefLimit = 10; renderRanks(); };
 $('#facMore').onclick = () => { facLimit = facLimit > 10 ? 10 : 999; renderRanks(); };
