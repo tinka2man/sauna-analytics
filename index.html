@@ -46,9 +46,6 @@ header{background:var(--white);display:flex;align-items:center;gap:14px;padding:
 header h1{display:none;font-size:22px;margin:0;font-weight:700}
 header h1 .tsub{display:block;margin-top:1px;font-size:9px;font-weight:500;line-height:1.3;color:var(--sub)}
 .spacer{flex:1}
-.search{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:999px;padding:0 16px;height:42px;width:280px;color:var(--sub)}
-.search input{border:0;background:transparent;outline:0;width:100%;color:var(--ink);font-size:13px}
-.search svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;flex:none}
 .last{font-size:12px;color:var(--sub);text-align:right;line-height:1.3}
 .btn{background:var(--blue);color:#fff;border:0;border-radius:999px;padding:0 22px;height:42px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 16px rgba(0,81,224,.25)}
 .btn:hover{background:var(--blue-d)}
@@ -280,7 +277,6 @@ footer{display:none;color:var(--sub);font-size:10.5px;line-height:1.6;text-align
   .avatar{width:40px;height:40px;font-size:12px}
   header .btn{width:40px;height:40px;padding:0;justify-content:center}
   header .btn .lbl{display:none}
-  .search{width:100%;order:5;height:38px}
   .content{padding:16px 14px 24px}
   .row{gap:16px;margin-bottom:20px}
   .r2,.r3,#stats,#map{grid-template-columns:minmax(0,1fr)}
@@ -340,7 +336,6 @@ footer{display:none;color:var(--sub);font-size:10.5px;line-height:1.6;text-align
 <header>
   <i class="hlogo"><img src="icon-192.png" alt="" width="32" height="32"></i><h1><span class="ttl">Sauna Analytics</span><small class="tsub">サウナイキタイあなたのために</small></h1>
   <div class="spacer"></div>
-  <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" placeholder="施設名で絞り込み"></label>
   <div class="last" id="last"></div>
   <a class="btn ghost" id="exportBtn" href="api/export" download="sauna-data.json" hidden aria-label="iPhone用に書き出す"><svg viewBox="0 0 24 24" fill="none"><path d="M12 15V4m0 0-4 4m4-4 4 4M5 14v6h14v-6"/></svg><span class="lbl">iPhone用に書き出す</span></a>
   <button class="btn" id="sync" aria-label="取り込み"><svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">取り込む</span></button>
@@ -588,9 +583,7 @@ function rankHtml(rows, limit, labelOf = (r) => r.key, subOf = null) {
   return rows.slice(0, limit).map(li).join('');
 }
 function renderRanks() {
-  const q = $('#q').value.trim().toLowerCase();
   let f = countBy(filterYear($('#fyear').value), (c) => c.facilityName);
-  if (q) f = f.filter((r) => r.key.toLowerCase().includes(q));
   const regionByFac = new Map();   // 施設名 → 都道府県（海外は「海外」）
   for (const c of state.checkins) { if (!regionByFac.has(c.facilityName)) { const rg = regionOf(c); if (rg) regionByFac.set(c.facilityName, rg); } }
   $('#facRank').innerHTML = rankHtml(f, facLimit, (r) => r.key, (r) => regionByFac.get(r.key) || '');
@@ -1066,7 +1059,6 @@ $('#fyear').onchange = () => { facLimit = 10; renderRanks(); };
 $('#pyear').onchange = () => { prefLimit = 10; renderRanks(); };
 $('#facMore').onclick = () => { facLimit = facLimit > 10 ? 10 : 999; renderRanks(); };
 $('#prefMore').onclick = () => { prefLimit = prefLimit > 10 ? 10 : 999; renderRanks(); };
-$('#q').oninput = () => { facLimit = 10; renderRanks(); };
 // 末尾の項目（統計など）も画面上部まで移動できるよう、下に必要なぶんだけ余白を足す
 function fitBottom() {
   const f = $('#filler'), st = $('#stats'); if (!f || !st) return;
