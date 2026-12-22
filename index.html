@@ -328,6 +328,7 @@ footer{display:none;color:var(--sub);font-size:10.5px;line-height:1.6;text-align
     <a href="#ranking"><svg viewBox="0 0 24 24"><path d="M7 3h10v2h3v3c0 2.2-1.6 4-3.7 4.4A5 5 0 0 1 13 15.9V18h3v3H8v-3h3v-2.1A5 5 0 0 1 7.7 12.400C5.600 12 4 10.200 4 8V5h3zm-1 4v1c0 .9.500 1.600 1.200 2A5 5 0 0 1 7 9V7zm12 0h-1v2c0 .7 0 1.400-.2 2 .7-.4 1.200-1.100 1.200-2z"/></svg><span>ランキング</span></a>
     <a href="#pattern"><svg viewBox="0 0 24 24"><path d="M7 2h2v2h6V2h2v2h3v18H4V4h3zm11 8H6v10h12z"/></svg><span>月・曜日</span></a>
     <a href="#stats"><svg viewBox="0 0 24 24"><path d="M3 3h2v16h16v2H3zm4 10 4-4 3 3 5-6 1.500 1.300L14 15l-3-3-3.500 3.500z"/></svg><span>統計</span></a>
+    <a href="list.html"><svg viewBox="0 0 24 24"><path d="M3 4h18v2H3zm0 7h18v2H3zm0 7h18v2H3z"/></svg><span>データ</span></a>
   </nav>
   <div class="side-foot">個人利用向けの非公式ツールです。<br>サウナイキタイ公式とは関係ありません。</div>
 </aside>
@@ -348,7 +349,7 @@ footer{display:none;color:var(--sub);font-size:10.5px;line-height:1.6;text-align
 
   <div class="row" id="overview">
     <div>
-      <h2>サマリー</h2>
+      <h2>ダッシュボード</h2>
       <div class="cards" id="kcards"></div>
     </div>
   </div>
@@ -849,6 +850,7 @@ async function load() {
   $('#sync .lbl').textContent = mode === 'server' ? '取り込む' : 'Add Data';
   $('#sync').setAttribute('aria-label', mode === 'server' ? '取り込み' : 'Add Data');
   $('#sync').disabled = mode === 'demo';
+  const dl = document.querySelector('#nav a[href^="list.html"]'); if (dl) dl.href = mode === 'demo' ? 'list.html?demo=1' : 'list.html';   // デモのまま移動
   // アバター
   const pr = state.meta.profile || {}, av = $('#avatar');
   av.title = pr.name || '';
@@ -1080,7 +1082,7 @@ addEventListener('resize', fitBottom);
 const hdr = document.querySelector('header');
 const setHH = () => document.documentElement.style.setProperty('--hh', hdr.offsetHeight + 'px');
 setHH(); new ResizeObserver(setHH).observe(hdr);
-const links = [...document.querySelectorAll('#nav a')];
+const links = [...document.querySelectorAll('#nav a[href^="#"]')];
 const targetOf = (a) => document.querySelector(a.getAttribute('href'));
 const setActive = (cur) => links.forEach((a) => a.classList.toggle('on', a === cur));
 let locked = false;                       // クリック直後は、スクロール位置による自動判定を止める
@@ -1100,7 +1102,8 @@ links.forEach((a) => a.addEventListener('click', (e) => {
   if (a.getAttribute('href') === '#overview') scrollTo({ top: 0, behavior: 'smooth' });
   else targetOf(a).scrollIntoView({ behavior: 'smooth', block: 'start' });
 }));
-load();
+load().then(() => { if (mode === 'local' && /[?&]add=1/.test(location.search)) { history.replaceState(null, '', location.pathname); openSheet(); } });   // 一覧ページの「Add Data」から来たとき
+
 </script>
 </body>
 </html>

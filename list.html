@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>データ | Sauna Analytics</title>
+<meta name="theme-color" content="#0051e0">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sauna Analytics">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+:root{
+  --blue:#0051e0; --blue-d:#003fb3; --blue-l:#e8f0fd; --sky:#4d94ff;
+  --mint:#2fd1b0; --ink:#1f2a44; --sub:#8a94ab; --line:#edf0f6; --bg:#f3f3f3; --white:#fff;
+  --shadow:0 4px 24px rgba(0,81,224,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",Meiryo,sans-serif;line-height:1.55}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+
+/* ---- サイドバー（index.html と同じ） ---- */
+aside{background:var(--white);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;padding:16px 0 24px;display:flex;flex-direction:column}
+.logo small{display:block;margin-top:2px;font-size:9px;font-weight:500;line-height:1.3;color:var(--sub);letter-spacing:0}
+.logo b.ttl{display:block;font-weight:700}
+.logo{display:flex;align-items:center;gap:10px;padding:0 24px 28px;font-weight:700;font-size:16px;line-height:1.25;color:var(--ink);white-space:nowrap}
+.logo i{width:42px;height:42px;border-radius:12px;overflow:hidden;display:block;font-style:normal;flex:none}
+.logo i img,.hlogo img{width:100%;height:100%;display:block}
+nav a{display:flex;align-items:center;gap:16px;padding:13px 24px;color:var(--sub);text-decoration:none;font-weight:600;font-size:14px;position:relative;transition:color .15s}
+nav a svg{width:20px;height:20px;flex:none;fill:currentColor}
+nav a:hover{color:var(--blue)}
+nav a.on{color:var(--blue)}
+nav a.on::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:5px;border-radius:0 6px 6px 0;background:var(--blue)}
+.side-foot{margin-top:auto;padding:0 14px;font-size:10px;line-height:1.6;color:var(--sub)}
+
+/* ---- ヘッダー ---- */
+.main{min-width:0}
+header{background:var(--white);display:flex;align-items:center;gap:14px;padding:16px 32px;position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line)}
+header h1{display:none;font-size:22px;margin:0;font-weight:700}
+header h1 .tsub{display:block;margin-top:1px;font-size:9px;font-weight:500;line-height:1.3;color:var(--sub)}
+.hlogo{display:none}
+.spacer{flex:1}
+.last{font-size:12px;color:var(--sub);text-align:right;line-height:1.3}
+[hidden]{display:none!important}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:999px;padding:0 22px;height:42px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 16px rgba(0,81,224,.25);text-decoration:none}
+.btn:hover{background:var(--blue-d)}
+.btn.off{background:#99bcf3;box-shadow:none;pointer-events:none}
+.btn svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2.2}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.avatar{overflow:hidden;width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--mint),var(--sky));color:#fff;display:grid;place-items:center;font-weight:800;font-size:12px;flex:none}
+
+/* ---- コンテンツ ---- */
+.content{padding:28px 32px 60px;max-width:1280px}
+.card{min-width:0;background:var(--white);border-radius:22px;padding:22px 24px;box-shadow:var(--shadow)}
+h2{font-size:17px;font-weight:700;margin:0 0 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.banner{background:var(--blue-l);color:var(--blue-d);border-radius:16px;padding:12px 18px;font-size:13px;margin-bottom:20px}
+footer{display:none;color:var(--sub);font-size:10.5px;line-height:1.6;text-align:center;padding:18px 8px 4px}
+
+/* ---- 一覧の表 ---- */
+.search{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:999px;padding:0 14px;height:38px;color:var(--sub);margin-bottom:6px}
+/* iPhoneは、16px未満の入力欄で、画面が拡大される。16pxのまま、縮小して、12px相当に見せる */
+.search input{border:0;background:transparent;outline:0;flex:none;width:calc((100% - 24px) / .75);color:var(--ink);font-size:16px;transform:scale(.75);transform-origin:left center;padding:0;margin:0}
+.search svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;flex:none}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;font-size:12px;color:var(--sub)}
+.pager .btns{display:flex;align-items:center;gap:8px}
+.pager button{border:0;background:var(--blue-l);color:var(--blue);font-weight:700;font-size:12px;border-radius:999px;padding:5px 14px}
+.pager button:disabled{background:var(--bg);color:#b9c0d0;cursor:default}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{padding:4px 8px;text-align:left;border-bottom:1px solid var(--line)}
+tbody tr:last-child td{border-bottom:0}
+th{background:var(--blue-l);color:#0b3a8a;font-weight:700;font-size:10.5px}
+td.n,th.n{text-align:right}
+tbody tr:nth-child(even){background:#fafbfe}
+td.fac{white-space:normal;min-width:150px}
+td.sub{color:var(--sub)}
+.empty{color:var(--sub);font-size:13px;padding:40px 12px;text-align:center}
+
+@media(max-width:860px){
+  .app{display:block}
+  body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+  /* 下部タブ */
+  aside{position:fixed;left:0;right:0;bottom:0;top:auto;height:auto;z-index:30;padding:0 0 env(safe-area-inset-bottom);border-right:0;border-top:1px solid var(--line);flex-direction:row;box-shadow:0 -4px 20px rgba(31,42,68,.06)}
+  aside .logo,.side-foot{display:none}
+  nav{display:flex;width:100%}
+  nav a{flex:1;flex-direction:column;gap:3px;padding:9px 2px 8px;font-size:10px;justify-content:center;align-items:center;min-width:0}
+  nav a span{white-space:nowrap}
+  nav a.on::before{display:none}
+  /* ヘッダー：タイトル1行 */
+  header{padding:calc(10px + env(safe-area-inset-top)) 14px 10px;gap:10px;flex-wrap:wrap}
+  .hlogo{display:block;width:40px;height:40px;border-radius:11px;overflow:hidden;font-style:normal;flex:none}
+  header h1{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+  .spacer,.last{display:none}
+  header .btn{width:40px;height:40px;padding:0;justify-content:center}
+  header .btn .lbl{display:none}
+  .avatar{width:40px;height:40px;font-size:12px}
+  .content{padding:16px 14px 24px}
+  .card{padding:18px 16px;border-radius:20px}
+  footer{display:block}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="logo"><i><img src="icon-192.png" alt="" width="34" height="34"></i><div><b class="ttl">Sauna Analytics</b><small>サウナイキタイあなたのために</small></div></div>
+  <nav id="nav">
+    <a href="./"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z"/></svg><span>ホーム</span></a>
+    <a href="./#yearly"><svg viewBox="0 0 24 24"><path d="M4 20h16v2H4zM5 10h3v9H5zm5-6h3v15h-3zm5 8h3v7h-3z"/></svg><span>年別</span></a>
+    <a href="./#ranking"><svg viewBox="0 0 24 24"><path d="M7 3h10v2h3v3c0 2.2-1.6 4-3.7 4.4A5 5 0 0 1 13 15.9V18h3v3H8v-3h3v-2.1A5 5 0 0 1 7.700 12.400C5.600 12 4 10.200 4 8V5h3zm-1 4v1c0 .9.500 1.600 1.200 2A5 5 0 0 1 7 9V7zm12 0h-1v2c0 .7 0 1.400-.2 2 .7-.4 1.200-1.100 1.200-2z"/></svg><span>ランキング</span></a>
+    <a href="./#pattern"><svg viewBox="0 0 24 24"><path d="M7 2h2v2h6V2h2v2h3v18H4V4h3zm11 8H6v10h12z"/></svg><span>月・曜日</span></a>
+    <a href="./#stats"><svg viewBox="0 0 24 24"><path d="M3 3h2v16h16v2H3zm4 10 4-4 3 3 5-6 1.500 1.300L14 15l-3-3-3.500 3.500z"/></svg><span>統計</span></a>
+    <a href="list.html" class="on"><svg viewBox="0 0 24 24"><path d="M3 4h18v2H3zm0 7h18v2H3zm0 7h18v2H3z"/></svg><span>データ</span></a>
+  </nav>
+  <div class="side-foot">個人利用向けの非公式ツールです。<br>サウナイキタイ公式とは関係ありません。</div>
+</aside>
+
+<div class="main">
+<header>
+  <i class="hlogo"><img src="icon-192.png" alt="" width="32" height="32"></i><h1><span class="ttl">Sauna Analytics</span><small class="tsub">サウナイキタイあなたのために</small></h1>
+  <div class="spacer"></div>
+  <div class="last" id="last"></div>
+  <a class="btn" id="sync" href="./?add=1" aria-label="Add Data"><svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">Add Data</span></a>
+  <div class="avatar" id="avatar">ID</div>
+</header>
+<div class="content">
+  <div id="banner"></div>
+  <h2>データ</h2>
+  <div class="card">
+    <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="施設名・都道府県で検索（スペースで、複数指定）" autocomplete="off"></label>
+    <div class="pager" id="pagerTop"></div>
+    <div class="wrap"><div id="tbl"></div></div>
+    <div class="pager" id="pagerBot"></div>
+  </div>
+  <footer>個人利用向けの非公式ツールです。<br>サウナイキタイ公式とは関係ありません。</footer>
+</div>
+</div>
+</div>
+<script>
+const PAGE_SIZE = 300;   // 1ページの件数(重くなったら、減らす)
+const DB_NAME = 'sauna-analytics', STORE = 'kv';
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ---- データの読み込み（index.html と同じ場所） ---- */
+const idb = () => new Promise((ok, ng) => { const r = indexedDB.open(DB_NAME, 1); r.onupgradeneeded = () => r.result.createObjectStore(STORE); r.onsuccess = () => ok(r.result); r.onerror = () => ng(r.error); });
+async function kvGet(k) {
+  try { const db = await idb(); return await new Promise((ok, ng) => { const t = db.transaction(STORE).objectStore(STORE).get(k); t.onsuccess = () => ok(t.result); t.onerror = () => ng(t.error); }); }
+  catch { return undefined; }
+}
+async function fetchServerState() {
+  try {
+    const r = await fetch('api/state', { cache: 'no-store' });
+    if (!r.ok || !(r.headers.get('content-type') || '').includes('json')) return null;
+    return await r.json();
+  } catch { return null; }
+}
+/* デモ（?demo=1）。index.html の makeDemo() と同じ内容 */
+function makeDemo() {
+  const fac = [['サウナ東京','東京都'],['湯屋 蒼','東京都'],['スパ・ブルー','神奈川県'],['北の湯','北海道'],['天然温泉 みずほ','埼玉県'],['SAUNA OSAKA','大阪府'],['湯処 京','京都府'],['ととのい屋','静岡県'],['水風呂の森','長野県'],['サウナ福岡','福岡県'],['SAUNA Singapore','シンガポール'],['潮騒の湯','千葉県'],['岩盤浴&サウナ 凪','愛知県']];
+  const out = []; let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 260; i++) {
+    const d = new Date(2021, 3, 1 + Math.floor(i * 5.2 + rnd() * 4));
+    if (d > new Date()) break;
+    const f = fac[Math.floor(Math.pow(rnd(), 1.8) * fac.length)];
+    const p = (n) => String(n).padStart(2, '0');
+    const rec = { id: String(1000 + i), date: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`, facilityName: f[0], facilityId: f[0], prefecture: f[1] };
+    if (rnd() < 0.65) {
+      const rooms = rnd() < 0.15 ? 2 : 1;
+      const SA = [82, 85, 88, 88, 88, 88, 90, 90, 90, 92, 95, 98, 100, 100, 105, 110], WA = [13, 14, 15, 15, 16, 17, 17, 17, 18, 18, 20, 22];
+      rec.saunaTemps = Array.from({ length: rooms }, () => SA[Math.floor(rnd() * SA.length)]);
+      if (rnd() < 0.9) rec.waterTemps = [WA[Math.floor(rnd() * WA.length)] + (rnd() < 0.3 ? 0.5 : 0)];
+    }
+    out.push(rec);
+  }
+  return out;
+}
+
+/* ---- 表の元になる行を作る ---- */
+const facKey = (c) => c.facilityId || c.facilityName;
+const tempsOf = (c, key) => { const a = c[key + 'Temps']; if (Array.isArray(a) && a.length) return a; return typeof c[key + 'Temp'] === 'number' ? [c[key + 'Temp']] : []; };
+const tempText = (a) => a.length ? a.join('・') : '-';
+const idCmp = (a, b) => { const x = String(a), y = String(b); return x.length - y.length || (x < y ? -1 : x > y ? 1 : 0); };
+
+function buildRows(list) {
+  // 古い順に並べて、通算の回数と、施設ごとの回数をふる(日付のないサ活は、番号なし)
+  const dated = list.filter((c) => c.date).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : idCmp(a.id, b.id)));
+  const seen = new Map(), rows = [];
+  dated.forEach((c, i) => {
+    const k = facKey(c), n = (seen.get(k) || 0) + 1; seen.set(k, n);
+    rows.push({ no: i + 1, date: c.date, name: c.facilityName, pref: c.prefecture, nth: n, sauna: tempsOf(c, 'sauna'), water: tempsOf(c, 'water') });
+  });
+  rows.reverse();   // 新しい順
+  list.filter((c) => !c.date).forEach((c) => rows.push({ no: null, date: null, name: c.facilityName, pref: c.prefecture, nth: null, sauna: tempsOf(c, 'sauna'), water: tempsOf(c, 'water') }));
+  return rows;
+}
+
+let allRows = [], rows = [], page = 1;
+const norm = (t) => String(t == null ? '' : t).normalize('NFKC').toLowerCase();
+const pages = () => Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+
+function pagerHtml() {
+  const total = rows.length, from = total ? (page - 1) * PAGE_SIZE + 1 : 0, to = Math.min(total, page * PAGE_SIZE);
+  const all = allRows.length;
+  return `<span>${from}–${to} / ${total}件${total !== all ? `（全${all}件）` : ''}</span><span class="btns"><button data-go="-1" ${page <= 1 ? 'disabled' : ''}>‹ 前へ</button><span>${page} / ${pages()}</span><button data-go="1" ${page >= pages() ? 'disabled' : ''}>次へ ›</button></span>`;
+}
+function render() {
+  const body = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((r) => `<tr>
+    <td class="n">${r.no == null ? '-' : r.no}</td>
+    <td>${r.date ? r.date.replace(/-/g, '/') : '-'}</td>
+    <td class="fac">${esc(r.name)}</td>
+    <td class="sub">${esc(r.pref) || '-'}</td>
+    <td class="n">${r.nth == null ? '-' : r.nth + '回目'}</td>
+    <td class="n">${tempText(r.sauna)}</td>
+    <td class="n">${tempText(r.water)}</td></tr>`).join('');
+  $('#tbl').innerHTML = rows.length
+    ? `<table><thead><tr><th class="n">回数</th><th>年月日</th><th>施設名</th><th>都道府県</th><th class="n">施設回数</th><th class="n">サウナ(℃)</th><th class="n">水風呂(℃)</th></tr></thead><tbody>${body}</tbody></table>`
+    : `<div class="empty">${allRows.length ? '該当するデータがありません。' : 'データがありません。アプリの「Add Data」から、追加してください。'}</div>`;
+  $('#pagerTop').innerHTML = $('#pagerBot').innerHTML = rows.length ? pagerHtml() : '';
+}
+function applyFilter() {
+  const terms = norm($('#q').value).split(/\s+/).filter(Boolean);
+  rows = terms.length ? allRows.filter((r) => terms.every((t) => r.hay.includes(t))) : allRows;
+  page = 1; render();
+}
+$('#q').addEventListener('input', applyFilter);
+function go(d) { page = Math.min(pages(), Math.max(1, page + d)); render(); window.scrollTo(0, 0); }
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) go(+b.dataset.go); });
+
+const fmtDT = (iso) => new Date(iso).toLocaleString('ja-JP', { dateStyle: 'short', timeStyle: 'short' });
+(async function () {
+  let list, meta = {}, userId = '', demo = new URLSearchParams(location.search).has('demo');
+  if (demo) list = makeDemo();
+  else {
+    const srv = await fetchServerState();
+    if (srv) { list = srv.checkins || []; meta = srv.meta || {}; userId = srv.userId || ''; }
+    else { const d = await kvGet('data'); list = d && d.checkins ? d.checkins : []; if (d) { meta = { lastSyncAt: d.exportedAt, profile: d.profile }; userId = d.userId || ''; } }
+  }
+  // アバター（index.html と同じ）
+  const pr = meta.profile || {}, av = $('#avatar');
+  av.title = pr.name || '';
+  av.textContent = demo ? 'DEMO' : (pr.name ? [...pr.name][0] : (userId ? String(userId).slice(-4) : ''));
+  if (pr.iconUrl && !demo) {
+    const img = new Image(); img.referrerPolicy = 'no-referrer'; img.alt = pr.name || '';
+    img.onload = () => { av.textContent = ''; av.appendChild(img); };
+    img.src = pr.iconUrl;
+  }
+  $('#last').innerHTML = meta.lastSyncAt ? `データ更新<br>${fmtDT(meta.lastSyncAt)}` : '';
+  allRows = buildRows(list); allRows.forEach((r) => { r.hay = norm((r.name || '') + ' ' + (r.pref || '')); }); rows = allRows;
+  if (demo) document.querySelectorAll('#nav a').forEach((l) => { const h = l.getAttribute('href'); l.setAttribute('href', h.includes('#') ? h.replace('./#', './?demo=1#') : h === './' ? './?demo=1' : h + '?demo=1'); });
+  if (demo) { $('#sync').classList.add('off'); $('#sync').removeAttribute('href'); }
+  if (demo) $('#banner').innerHTML = '<div class="banner">デモデータを表示中です（実データではありません）。</div>';
+  render();
+})();
+</script>
+</body>
+</html>
