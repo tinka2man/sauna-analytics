@@ -512,6 +512,15 @@ const filterYear = (v) => v === 'all' ? state.checkins : state.checkins.filter((
 const facKey = (c) => c.facilityId || c.facilityName;
 
 /* ---- 描画 ---- */
+function saunaCareer(D) {
+  if (!D.length) return '-';
+  const first = D.map((c) => c.date).sort()[0].split('-').map(Number), now = new Date();
+  let m = (now.getFullYear() - first[0]) * 12 + (now.getMonth() + 1 - first[1]);
+  if (now.getDate() < first[2]) m--;
+  m = Math.max(0, m);
+  const y = Math.floor(m / 12), r = m % 12;
+  return (y ? y + '年' : '') + (r || !y ? r + 'ヶ月' : '');
+}
 function renderCards() {
   const L = state.checkins, D = withDate();
   const years = new Set(D.map(calYear));
@@ -519,13 +528,13 @@ function renderCards() {
   const prefs = new Set(L.map((c) => c.prefecture).filter((x) => PREF47.has(x))).size;   // 海外は47に含めない
   const thisYear = new Date().getFullYear();
   const ty = D.filter((c) => calYear(c) === thisYear).length;
-  const days = new Set(D.map((c) => c.date)).size;
+  const career = saunaCareer(D);
   const topPref = countBy(L, regionOf)[0];
   const topFac = countBy(L, (c) => c.facilityName)[0];
   $('#kcards').innerHTML = `
   <div class="kcard hero"><div class="top"><div class="l">総訪問数</div><div class="v">${fmt(L.length)}<small>回</small></div>
     <div class="meta"><div>今年<b>${ty}回</b></div><div>年平均<b>${fmt(years.size ? D.length / years.size : null, 1)}回</b></div></div></div>
-    <div class="bot"><span>サ活した日数 ${days}日</span></div></div>
+    <div class="bot"><span>サウナ歴 ${career}</span></div></div>
   <div class="kcard"><div class="top"><div class="l">訪問施設数</div><div class="v">${fmt(facs)}<small>施設</small></div>
     <div class="meta"><div>最多訪問<b>${topFac ? esc(topFac.key.slice(0, 10)) : '-'}</b></div></div></div>
     <div class="bot"><span>${topFac ? topFac.n + '回訪問' : ''}</span></div></div>
