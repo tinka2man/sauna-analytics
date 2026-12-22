@@ -327,7 +327,6 @@ footer{display:none;color:var(--sub);font-size:10.5px;line-height:1.6;text-align
     <a href="#yearly"><svg viewBox="0 0 24 24"><path d="M4 20h16v2H4zM5 10h3v9H5zm5-6h3v15h-3zm5 8h3v7h-3z"/></svg><span>年別</span></a>
     <a href="#ranking"><svg viewBox="0 0 24 24"><path d="M7 3h10v2h3v3c0 2.2-1.6 4-3.7 4.4A5 5 0 0 1 13 15.9V18h3v3H8v-3h3v-2.1A5 5 0 0 1 7.7 12.400C5.600 12 4 10.200 4 8V5h3zm-1 4v1c0 .9.500 1.600 1.200 2A5 5 0 0 1 7 9V7zm12 0h-1v2c0 .7 0 1.400-.2 2 .7-.4 1.200-1.100 1.200-2z"/></svg><span>ランキング</span></a>
     <a href="#pattern"><svg viewBox="0 0 24 24"><path d="M7 2h2v2h6V2h2v2h3v18H4V4h3zm11 8H6v10h12z"/></svg><span>月・曜日</span></a>
-    <a href="#stats"><svg viewBox="0 0 24 24"><path d="M3 3h2v16h16v2H3zm4 10 4-4 3 3 5-6 1.500 1.300L14 15l-3-3-3.500 3.500z"/></svg><span>統計</span></a>
     <a href="list.html"><svg viewBox="0 0 24 24"><path d="M3 4h18v2H3zm0 7h18v2H3zm0 7h18v2H3z"/></svg><span>データ</span></a>
   </nav>
   <div class="side-foot">個人利用向けの非公式ツールです。<br>サウナイキタイ公式とは関係ありません。</div>
@@ -1070,9 +1069,9 @@ $('#fyear').onchange = () => { facLimit = 10; renderRanks(); };
 $('#pyear').onchange = () => { prefLimit = 10; renderRanks(); };
 $('#facMore').onclick = () => { facLimit = facLimit > 10 ? 10 : 999; renderRanks(); };
 $('#prefMore').onclick = () => { prefLimit = prefLimit > 10 ? 10 : 999; renderRanks(); };
-// 末尾の項目（統計など）も画面上部まで移動できるよう、下に必要なぶんだけ余白を足す
+// 末尾のナビ項目（月・曜日）も画面上部まで移動できるよう、下に必要なぶんだけ余白を足す
 function fitBottom() {
-  const f = $('#filler'), st = $('#stats'); if (!f || !st) return;
+  const f = $('#filler'), st = $('#pattern'); if (!f || !st) return;
   f.style.height = '0px';
   const remaining = document.documentElement.scrollHeight - (st.getBoundingClientRect().top + scrollY);
   f.style.height = Math.max(0, innerHeight - hdr.offsetHeight - 16 - remaining) + 'px';

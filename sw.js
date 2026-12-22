@@ -1,5 +1,5 @@
 // オフライン用: ネット接続があれば最新を取得し、なければ保存済みの画面を使う（データはIndexedDBにあり、ここでは扱わない）
-const CACHE = 'sauna-analytics-v24';
+const CACHE = 'sauna-analytics-v25';
 const ASSETS = ['./', './index.html', './extract.js', './japan-dots.js', './guide.html', './list.html', './manifest.webmanifest', './favicon-32.png', './icon-180.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {
