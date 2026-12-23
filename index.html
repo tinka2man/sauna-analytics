@@ -115,7 +115,7 @@ h2 .push{margin-left:auto}
 .grid i{border-top:1px dashed #e8ecf4;height:0}
 .grp{flex:1;min-width:64px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
 .grp .bars{display:flex;align-items:flex-end;gap:7px;height:calc(100% - 26px);width:100%;justify-content:center}
-.grp .b{width:14px;border-radius:8px;min-height:3px;transition:height .4s;position:relative}
+.grp .b{width:14px;border-radius:8px;min-height:3px;transition:height .7s cubic-bezier(.2,.8,.2,1);position:relative}
 .grp .b.a{background:linear-gradient(#0a62f0,#003fb3)}
 .grp .b.t{background:var(--mint)}
 .yax span{display:flex;align-items:center;height:0}
@@ -186,7 +186,8 @@ h2 .push{margin-left:auto}
 .calsum{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
 .calsum span{background:var(--blue-l);color:var(--blue-d);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700}
 .calbox svg{display:block;max-width:100%}
-.calbox rect[data-d]{cursor:pointer}
+.calbox rect[data-d]{cursor:pointer;transition:fill .7s ease}
+.calbox.reveal:not(.in) rect[data-d]{fill:#eceef4!important}   /* 先に全部グレー → 見えたら、訪問した日に色がつく */
 .callegend{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-top:6px;font-size:11px;color:var(--sub)}
 .callegend i{width:11px;height:11px;border-radius:3px;display:block}
 .caldetail{margin:8px 0 0;min-height:22px;font-size:13px;line-height:1.6}
@@ -227,7 +228,14 @@ h2 .push{margin-left:auto}
 .rank .nm .rg{flex:none;font-size:11px;color:var(--sub);font-weight:500;white-space:nowrap}
 .rank .nm b{min-width:0;display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rank .nm i{display:block;height:6px;background:var(--bg);border-radius:3px;margin-top:5px}
-.rank .nm i span{display:block;height:100%;background:linear-gradient(90deg,var(--sky),var(--blue));border-radius:3px}
+.rank .nm i span{display:block;height:100%;background:linear-gradient(90deg,var(--sky),var(--blue));border-radius:3px;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+/* 画面に見えたとき、下から・左から伸びる（.reveal に .in が付くと、動く） */
+.grp .b .val{transition:opacity .4s .35s}
+.reveal:not(.in) .grp .b{height:0!important}
+.reveal:not(.in) .grp .b .val{opacity:0}
+.rank.reveal:not(.in) .nm i span{width:0!important}
+.rank li:nth-child(2) .nm i span{transition-delay:.05s}.rank li:nth-child(3) .nm i span{transition-delay:.1s}.rank li:nth-child(4) .nm i span{transition-delay:.15s}.rank li:nth-child(5) .nm i span{transition-delay:.2s}.rank li:nth-child(n+6) .nm i span{transition-delay:.25s}
+@media(prefers-reduced-motion:reduce){.grp .b,.grp .b .val,.rank .nm i span,.mini .bar,.mini .n,.calbox rect[data-d]{transition:none!important}}
 .rank .ct{font-weight:800;color:var(--blue);font-size:16px}
 .rank .ct small{color:var(--sub);font-weight:500;font-size:11px;margin-left:2px}
 .more{margin-top:8px;background:var(--blue-l);color:var(--blue);border:0;border-radius:999px;padding:7px 16px;font-size:12px;font-weight:700}
@@ -236,7 +244,10 @@ h2 .push{margin-left:auto}
 .mini{display:flex;align-items:flex-end;gap:8px;height:170px;margin-top:8px}
 .mini .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
 .mini .n{font-size:11px;font-weight:700;margin-bottom:3px;color:var(--sub)}
-.mini .bar{width:100%;max-width:30px;border-radius:10px;background:#e9ecf8;min-height:4px}
+.mini .bar{width:100%;max-width:30px;border-radius:10px;background:#e9ecf8;min-height:4px;transition:height .7s cubic-bezier(.2,.8,.2,1)}
+.mini .n{transition:opacity .4s .35s}
+.mini.reveal:not(.in) .bar{height:0!important}
+.mini.reveal:not(.in) .n{opacity:0}
 .mini .c.hi .bar{background:var(--mint)}
 .mini .c.hi .n{color:var(--ink)}
 .mini .x{font-size:11px;color:var(--sub);margin-top:6px;white-space:nowrap}
@@ -358,7 +369,7 @@ footer{display:none;color:var(--sub);font-size:10.5px;line-height:1.6;text-align
       <h2>年ごとの訪問回数
         <span class="legend"><span><i style="background:#0051e0"></i>訪問回数</span><span><i style="background:var(--mint)"></i>訪問施設数</span></span>
       </h2>
-      <div class="chart"><div class="yax" id="yax"></div><div class="plot"><div class="plot-in" id="plot"></div></div></div>
+      <div class="chart"><div class="yax" id="yax"></div><div class="plot"><div class="plot-in reveal" id="plot"></div></div></div>
     </div>
     <div class="card">
       <h2>都道府県の割合<select class="sel push" id="dyear"></select></h2>
@@ -370,7 +381,7 @@ footer{display:none;color:var(--sub);font-size:10.5px;line-height:1.6;text-align
     <div class="card calcard">
       <h2>サ活カレンダー<select class="sel push" id="cyear"></select></h2>
       <div class="calsum" id="calsum"></div>
-      <div class="calbox" id="calbox"></div>
+      <div class="calbox reveal" id="calbox"></div>
       <div class="callegend">少ない<i style="background:#eceef4"></i><i style="background:#a9c8fb"></i><i style="background:#5a9bff"></i><i style="background:#0051e0"></i>多い</div>
       <p class="caldetail" id="caldetail"></p>
     </div>
@@ -403,18 +414,18 @@ footer{display:none;color:var(--sub);font-size:10.5px;line-height:1.6;text-align
   <div class="row r3" id="ranking">
     <div class="card">
       <h2>訪問施設ランキング<select class="sel push" id="fyear"></select></h2>
-      <ol class="rank" id="facRank"></ol><button class="more" id="facMore" hidden></button>
+      <ol class="rank reveal" id="facRank"></ol><button class="more" id="facMore" hidden></button>
     </div>
     <div class="card">
       <h2>訪問都道府県ランキング<select class="sel push" id="pyear"></select></h2>
-      <ol class="rank" id="prefRank"></ol><button class="more" id="prefMore" hidden></button>
+      <ol class="rank reveal" id="prefRank"></ol><button class="more" id="prefMore" hidden></button>
       <div class="empty" id="prefUnk"></div>
     </div>
   </div>
 
   <div class="row r3" id="pattern">
-    <div class="card"><h2>月別の訪問回数<select class="sel push" id="myear"></select></h2><div class="mini" id="monthly"></div></div>
-    <div class="card"><h2>曜日別の訪問回数<select class="sel push" id="wyear"></select></h2><div class="mini" id="weekday"></div></div>
+    <div class="card"><h2>月別の訪問回数<select class="sel push" id="myear"></select></h2><div class="mini reveal" id="monthly"></div></div>
+    <div class="card"><h2>曜日別の訪問回数<select class="sel push" id="wyear"></select></h2><div class="mini reveal" id="weekday"></div></div>
   </div>
 
   <div class="row" id="stats">
@@ -751,7 +762,7 @@ function renderCal() {
     b.labels.forEach((l) => { svg += `<text x="${LM + l.col * p}" y="${top + 11}" font-size="10" fill="#8a94ab">${l.m + 1}月</text>`; });
     b.cells.forEach((c) => {
       const n = (byDay.get(c.key) || []).length, fut = c.key > todayKey, on = c.key === calSel;
-      svg += `<rect data-d="${c.key}" x="${LM + c.col * p}" y="${top + TM + c.row * p}" width="${p - 2}" height="${p - 2}" rx="${p > 12 ? 3 : 2}" fill="${colorOf(n)}"${fut ? ' fill-opacity=".45"' : ''}${on ? ' stroke="#1f2a44" stroke-width="2"' : ''}/>`;
+      svg += `<rect data-d="${c.key}" x="${LM + c.col * p}" y="${top + TM + c.row * p}" width="${p - 2}" height="${p - 2}" rx="${p > 12 ? 3 : 2}" fill="${colorOf(n)}"${n ? ` style="transition-delay:${Math.min(c.col * 12, 500)}ms"` : ''}${fut ? ' fill-opacity=".45"' : ''}${on ? ' stroke="#1f2a44" stroke-width="2"' : ''}/>`;
     });
   });
   box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${year}年のサ活カレンダー。サ活した日は${keys.length}日">${svg}</svg>`;
@@ -869,6 +880,7 @@ async function load() {
   }
   ['#fyear', '#pyear', '#dyear', '#myear', '#wyear', '#tyear'].forEach((x) => yearOptions($(x)));
   renderAll();
+  armReveal();
   registerSW();
 }
 
@@ -1101,6 +1113,13 @@ links.forEach((a) => a.addEventListener('click', (e) => {
   if (a.getAttribute('href') === '#overview') scrollTo({ top: 0, behavior: 'smooth' });
   else targetOf(a).scrollIntoView({ behavior: 'smooth', block: 'start' });
 }));
+// グラフは、画面に見えたときに、1回だけ動く（見えないグラフは、動かさない）。描画が終わってから、見張りを始める
+const revealIO = ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+  ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && e.target.firstElementChild) { e.target.classList.add('in'); revealIO.unobserve(e.target); } }), { threshold: 0.25 })
+  : null;
+function armReveal() {
+  document.querySelectorAll('.reveal:not(.in)').forEach((e) => { if (!revealIO) { e.classList.add('in'); return; } revealIO.unobserve(e); revealIO.observe(e); });
+}
 load().then(() => { if (mode === 'local' && /[?&]add=1/.test(location.search)) { history.replaceState(null, '', location.pathname); openSheet(); } });   // 一覧ページの「Add Data」から来たとき
 
 </script>

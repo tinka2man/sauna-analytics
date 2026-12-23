@@ -180,6 +180,10 @@ function makeDemo() {
 }
 
 /* ---- 表の元になる行を作る ---- */
+/* 地域（index.html の regionOf と同じ）: 47都道府県以外の表記は「海外」。表記が空でも、施設名がシンガポールなら「海外」 */
+const PREF47 = new Set('北海道,青森県,岩手県,宮城県,秋田県,山形県,福島県,茨城県,栃木県,群馬県,埼玉県,千葉県,東京都,神奈川県,新潟県,富山県,石川県,福井県,山梨県,長野県,岐阜県,静岡県,愛知県,三重県,滋賀県,京都府,大阪府,兵庫県,奈良県,和歌山県,鳥取県,島根県,岡山県,広島県,山口県,徳島県,香川県,愛媛県,高知県,福岡県,佐賀県,長崎県,熊本県,大分県,宮崎県,鹿児島県,沖縄県'.split(','));
+const SG = /singapore|シンガポール|Joya Onsen Cafe/i;
+const regionOf = (c) => { const p = c.prefecture; if (PREF47.has(p)) return p; if (p) return '海外'; return SG.test(c.facilityName || '') ? '海外' : null; };
 const facKey = (c) => c.facilityId || c.facilityName;
 const tempsOf = (c, key) => { const a = c[key + 'Temps']; if (Array.isArray(a) && a.length) return a; return typeof c[key + 'Temp'] === 'number' ? [c[key + 'Temp']] : []; };
 const tempText = (a) => a.length ? a.join('・') : '-';
@@ -191,10 +195,10 @@ function buildRows(list) {
   const seen = new Map(), rows = [];
   dated.forEach((c, i) => {
     const k = facKey(c), n = (seen.get(k) || 0) + 1; seen.set(k, n);
-    rows.push({ no: i + 1, date: c.date, name: c.facilityName, pref: c.prefecture, nth: n, sauna: tempsOf(c, 'sauna'), water: tempsOf(c, 'water') });
+    rows.push({ no: i + 1, date: c.date, name: c.facilityName, pref: regionOf(c), rawPref: c.prefecture, nth: n, sauna: tempsOf(c, 'sauna'), water: tempsOf(c, 'water') });
   });
   rows.reverse();   // 新しい順
-  list.filter((c) => !c.date).forEach((c) => rows.push({ no: null, date: null, name: c.facilityName, pref: c.prefecture, nth: null, sauna: tempsOf(c, 'sauna'), water: tempsOf(c, 'water') }));
+  list.filter((c) => !c.date).forEach((c) => rows.push({ no: null, date: null, name: c.facilityName, pref: regionOf(c), rawPref: c.prefecture, nth: null, sauna: tempsOf(c, 'sauna'), water: tempsOf(c, 'water') }));
   return rows;
 }
 
@@ -249,7 +253,7 @@ const fmtDT = (iso) => new Date(iso).toLocaleString('ja-JP', { dateStyle: 'short
     img.src = pr.iconUrl;
   }
   $('#last').innerHTML = meta.lastSyncAt ? `データ更新<br>${fmtDT(meta.lastSyncAt)}` : '';
-  allRows = buildRows(list); allRows.forEach((r) => { r.hay = norm((r.name || '') + ' ' + (r.pref || '')); }); rows = allRows;
+  allRows = buildRows(list); allRows.forEach((r) => { r.hay = norm((r.name || '') + ' ' + (r.pref || '') + ' ' + (r.rawPref || '')); }); rows = allRows;
   if (demo) document.querySelectorAll('#nav a').forEach((l) => { const h = l.getAttribute('href'); l.setAttribute('href', h.includes('#') ? h.replace('./#', './?demo=1#') : h === './' ? './?demo=1' : h + '?demo=1'); });
   if (demo) { $('#sync').classList.add('off'); $('#sync').removeAttribute('href'); }
   if (demo) $('#banner').innerHTML = '<div class="banner">デモデータを表示中です（実データではありません）。</div>';
