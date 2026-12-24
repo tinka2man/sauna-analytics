@@ -84,12 +84,12 @@ h2 .push{margin-left:auto}
 .hero{position:relative;overflow:hidden;border-radius:22px;min-height:168px;margin-bottom:22px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:26px 32px;box-shadow:var(--shadow);
   background:radial-gradient(120% 140% at 85% 0%,#4d94ff 0%,rgba(77,148,255,0) 55%),linear-gradient(120deg,#003fb3 0%,#0051e0 55%,#2f7bf0 100%)}   /* アプリの青 */
 .hero .hb{position:relative;z-index:1;min-width:0}
-.hero .gr{display:block;margin:0;font-size:28px;font-weight:800;line-height:1.25;text-shadow:0 2px 12px rgba(0,0,0,.35);overflow-wrap:anywhere}
+.hero .gr{display:block;margin:0;font-size:28px;font-weight:600;line-height:1.25;text-shadow:0 2px 12px rgba(0,0,0,.35);overflow-wrap:anywhere}
 .hero .hs{margin-top:10px;font-size:13px;font-weight:600;line-height:1.5;text-shadow:0 1px 8px rgba(0,0,0,.35)}
 .hero .hs span{opacity:.8;margin-right:8px;font-weight:500}
 .hero .cr{position:relative;z-index:1;flex:none;align-self:flex-end;text-align:right;text-shadow:0 2px 12px rgba(0,0,0,.35)}
 .hero .cr small{display:block;font-size:11px;font-weight:600;opacity:.85}
-.hero .cr b{display:block;font-size:22px;font-weight:800;line-height:1.25;white-space:nowrap}
+.hero .cr b{display:block;font-size:22px;font-weight:600;line-height:1.25;white-space:nowrap}
 /* KPIカード（アイコン＋数字＋ラベル） */
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .kcard{border-radius:22px;background:var(--white);box-shadow:var(--shadow);display:flex;align-items:center;gap:16px;padding:20px 22px}
@@ -504,10 +504,10 @@ let facLimit = 10, prefLimit = 10;
 
 /* ---- デモデータ ---- */
 function makeDemo() {
-  const fac = [['サウナ東京','東京都'],['湯屋 蒼','東京都'],['スパ・ブルー','神奈川県'],['北の湯','北海道'],['天然温泉 みずほ','埼玉県'],['SAUNA OSAKA','大阪府'],['湯処 京','京都府'],['ととのい屋','静岡県'],['水風呂の森','長野県'],['サウナ福岡','福岡県'],['SAUNA Singapore','シンガポール'],['潮騒の湯','千葉県'],['岩盤浴&サウナ 凪','愛知県']];
+  const fac = [['サウナ東京','東京都'],['湯屋 蒼','東京都'],['スパ・ブルー','神奈川県'],['北の湯','北海道'],['天然温泉 みずほ','埼玉県'],['SAUNA OSAKA','大阪府'],['湯処 京','京都府'],['ととのい屋','静岡県'],['水風呂の森','長野県'],['サウナ福岡','福岡県'],['SAUNA Singapore','シンガポール'],['潮騒の湯','千葉県'],['岩盤浴&サウナ 凪','愛知県'],['サウナ札幌','北海道'],['仙台 湯の杜','宮城県'],['新潟 雪見の湯','新潟県'],['金沢 加賀の湯','石川県'],['岐阜 清流サウナ','岐阜県'],['神戸 六甲の湯','兵庫県'],['広島 瀬戸サウナ','広島県'],['松山 道後の湯','愛媛県'],['熊本 阿蘇の湯','熊本県'],['那覇 海風サウナ','沖縄県'],['横浜 みなと湯','神奈川県'],['渋谷 ととのい堂','東京都'],['草津 白根の湯','群馬県'],['箱根 山霧の湯','神奈川県'],['別府 湯けむり','大分県'],['バンコク SAUNA BKK','タイ']];
   const out = []; let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 260; i++) {
-    const d = new Date(2021, 3, 1 + Math.floor(i * 5.2 + rnd() * 4));
+  for (let i = 0; i < 754; i++) {
+    const d = new Date(2021, 3, 1 + Math.floor(i * 2.7 + rnd() * 2));
     if (d > new Date()) break;
     const f = fac[Math.floor(Math.pow(rnd(), 1.8) * fac.length)];
     const p = (n) => String(n).padStart(2, '0');
