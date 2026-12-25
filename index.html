@@ -24,10 +24,10 @@ html{scroll-behavior:smooth;scroll-padding-top:calc(var(--hh) + 16px)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",Meiryo,sans-serif;line-height:1.55}
 button,input,select{font:inherit}
 button{cursor:pointer}
-.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh;min-height:100dvh}
 
 /* ---- サイドバー ---- */
-aside{background:var(--white);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;padding:16px 0 24px;display:flex;flex-direction:column}
+aside{background:var(--white);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;height:100dvh;padding:16px 0 24px;display:flex;flex-direction:column}
 .logo small{display:block;margin-top:2px;font-size:9px;font-weight:500;line-height:1.3;color:var(--sub);letter-spacing:0}
 .logo b.ttl{display:block;font-weight:700}
 .logo{display:flex;align-items:center;gap:10px;padding:0 24px 28px;font-weight:700;font-size:16px;line-height:1.25;color:var(--ink);white-space:nowrap}
@@ -85,7 +85,7 @@ h2 .push{margin-left:auto}
   background:radial-gradient(120% 140% at 85% 0%,#4d94ff 0%,rgba(77,148,255,0) 55%),linear-gradient(120deg,#003fb3 0%,#0051e0 55%,#2f7bf0 100%)}   /* アプリの青 */
 .hero::after{content:"";position:absolute;right:0;top:0;bottom:0;width:52%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200' preserveAspectRatio='none'%3E%3Cpath d='M400 0v200H120v-52h56v-48h56V52h56V0z' fill='%23fff' fill-opacity='.05'/%3E%3Cpath d='M400 0v200H232v-52h56v-48h56V52h56V0z' fill='%23fff' fill-opacity='.06'/%3E%3C/svg%3E") right bottom/100% 100% no-repeat;pointer-events:none}   /* サウナのベンチの段 */
 .hero .hb{position:relative;z-index:1;min-width:0}
-.hero .gr{display:block;margin:0;font-size:28px;font-weight:600;line-height:1.25;text-shadow:0 2px 12px rgba(0,0,0,.35);overflow-wrap:anywhere}
+.hero .gr{text-wrap:balance;display:block;margin:0;font-size:28px;font-weight:600;line-height:1.25;text-shadow:0 2px 12px rgba(0,0,0,.35);overflow-wrap:anywhere}
 .hero .hs{margin-top:10px;font-size:13px;font-weight:600;line-height:1.5;text-shadow:0 1px 8px rgba(0,0,0,.35)}
 .hero .hs span{opacity:.8;margin-right:8px;font-weight:500}
 .hero .cr{position:relative;z-index:1;flex:none;text-align:right;text-shadow:0 2px 12px rgba(0,0,0,.35)}
@@ -98,8 +98,8 @@ h2 .push{margin-left:auto}
 .kcard+.kcard{border-left:1px solid var(--line)}
 .kcard .l{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--sub)}
 .kcard .l svg{width:16px;height:16px;fill:none;stroke:var(--blue);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.kcard .v{margin-top:8px;font-size:38px;font-weight:500;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink)}
-.kcard .v small{font-size:13px;font-weight:500;letter-spacing:0;margin-left:4px;color:var(--sub)}
+.kcard .v{margin-top:8px;font-size:38px;font-weight:500;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink)}
+.kcard .v small{font-size:13px;font-weight:500;margin-left:4px;color:var(--sub)}
 .kcard .sb{font-size:11px;color:var(--sub);margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kcard .bar{height:4px;border-radius:2px;background:var(--blue-l);margin-top:10px;overflow:hidden}
 .kcard .bar i{display:block;height:100%;border-radius:2px;background:var(--blue)}
@@ -246,14 +246,14 @@ h2 .push{margin-left:auto}
 .rank.reveal:not(.in) .nm i span{width:0!important}
 .rank li:nth-child(2) .nm i span{transition-delay:.05s}.rank li:nth-child(3) .nm i span{transition-delay:.1s}.rank li:nth-child(4) .nm i span{transition-delay:.15s}.rank li:nth-child(5) .nm i span{transition-delay:.2s}.rank li:nth-child(n+6) .nm i span{transition-delay:.25s}
 @media(prefers-reduced-motion:reduce){.grp .b,.grp .b .val,.rank .nm i span,.mini .bar,.mini .n,.calbox rect[data-d]{transition:none!important}}
-.rank .ct{font-weight:800;color:var(--blue);font-size:16px}
+.rank .ct{font-variant-numeric:tabular-nums;font-weight:800;color:var(--blue);font-size:16px}
 .rank .ct small{color:var(--sub);font-weight:500;font-size:11px;margin-left:2px}
 .more{margin-top:8px;background:var(--blue-l);color:var(--blue);border:0;border-radius:999px;padding:7px 16px;font-size:12px;font-weight:700}
 
 /* 縦棒(月・曜日) */
 .mini{display:flex;align-items:flex-end;gap:8px;height:170px;margin-top:8px}
 .mini .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
-.mini .n{font-size:11px;font-weight:700;margin-bottom:3px;color:var(--sub)}
+.mini .n{font-variant-numeric:tabular-nums;font-size:11px;font-weight:700;margin-bottom:3px;color:var(--sub)}
 .mini .bar{width:100%;max-width:30px;border-radius:10px;background:#e9ecf8;min-height:4px;transition:height .7s cubic-bezier(.2,.8,.2,1)}
 .mini .n{transition:opacity .4s .35s}
 .mini.reveal:not(.in) .bar{height:0!important}
@@ -272,8 +272,8 @@ h2 .push{margin-left:auto}
 .sg .gn{font-size:13px;font-weight:600;color:var(--blue);padding-top:3px}
 .sg .gi{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px 24px}
 .si .l{font-size:13px;color:var(--sub);font-weight:600}
-.si .v{font-size:30px;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.25;color:var(--ink);white-space:nowrap}
-.si .v small{font-size:14px;font-weight:500;letter-spacing:0;color:var(--sub);margin-left:3px}
+.si .v{font-size:30px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1.25;color:var(--ink);white-space:nowrap}
+.si .v small{font-size:14px;font-weight:500;color:var(--sub);margin-left:3px}
 .si.txt .v{font-size:20px;padding-top:6px}
 .si .sc{font-size:11px;color:var(--sub);margin-top:2px;white-space:nowrap}
 .stats{width:100%;border-collapse:collapse;font-size:14px}
@@ -347,6 +347,7 @@ footer{display:none;color:var(--sub);font-size:10.5px;line-height:1.6;text-align
   h2 .legend{margin-left:0;width:100%}
   footer{display:block}
 }
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
 </style>
 </head>
 <body>
