@@ -81,26 +81,28 @@ h2 .push{margin-left:auto}
 /* カード風KPI */
 .hlogo{display:none}
 /* 一番上の、サウナ感のある帯（写真を使うときは、.hero の background に url() を足す） */
-.hero{position:relative;overflow:hidden;border-radius:22px;min-height:168px;margin-bottom:22px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:26px 32px;box-shadow:var(--shadow);
+.hero{position:relative;overflow:hidden;border-radius:22px;min-height:150px;color:#fff;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:28px 32px;
   background:radial-gradient(120% 140% at 85% 0%,#4d94ff 0%,rgba(77,148,255,0) 55%),linear-gradient(120deg,#003fb3 0%,#0051e0 55%,#2f7bf0 100%)}   /* アプリの青 */
+.hero::after{content:"";position:absolute;right:0;top:0;bottom:0;width:52%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200' preserveAspectRatio='none'%3E%3Cpath d='M400 0v200H120v-52h56v-48h56V52h56V0z' fill='%23fff' fill-opacity='.05'/%3E%3Cpath d='M400 0v200H232v-52h56v-48h56V52h56V0z' fill='%23fff' fill-opacity='.06'/%3E%3C/svg%3E") right bottom/100% 100% no-repeat;pointer-events:none}   /* サウナのベンチの段 */
 .hero .hb{position:relative;z-index:1;min-width:0}
 .hero .gr{display:block;margin:0;font-size:28px;font-weight:600;line-height:1.25;text-shadow:0 2px 12px rgba(0,0,0,.35);overflow-wrap:anywhere}
 .hero .hs{margin-top:10px;font-size:13px;font-weight:600;line-height:1.5;text-shadow:0 1px 8px rgba(0,0,0,.35)}
 .hero .hs span{opacity:.8;margin-right:8px;font-weight:500}
-.hero .cr{position:relative;z-index:1;flex:none;align-self:flex-end;text-align:right;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.hero .cr{position:relative;z-index:1;flex:none;text-align:right;text-shadow:0 2px 12px rgba(0,0,0,.35)}
 .hero .cr small{display:block;font-size:11px;font-weight:600;opacity:.85}
 .hero .cr b{display:block;font-size:22px;font-weight:600;line-height:1.25;white-space:nowrap}
 /* KPIカード（アイコン＋数字＋ラベル） */
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.kcard{border-radius:22px;background:var(--white);box-shadow:var(--shadow);display:flex;align-items:center;gap:16px;padding:20px 22px}
-.kcard .ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;flex:none}
-.kcard .ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.kcard .ic{background:var(--blue-l);color:var(--blue)}
-.kcard .kt{min-width:0}
-.kcard .v{font-size:30px;font-weight:800;line-height:1.15;white-space:nowrap}
-.kcard .v small{font-size:13px;font-weight:600;margin-left:3px;color:var(--sub)}
-.kcard .l{font-size:13px;font-weight:600;color:var(--ink);margin-top:2px}
-.kcard .sb{font-size:11px;color:var(--sub);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 3つの数字は、帯とは別の、1枚の白いパネルに並べる */
+.cards{position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:16px 0 22px;background:var(--white);border-radius:22px;box-shadow:var(--shadow)}
+.kcard{padding:20px 26px 22px;min-width:0}
+.kcard+.kcard{border-left:1px solid var(--line)}
+.kcard .l{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--sub)}
+.kcard .l svg{width:16px;height:16px;fill:none;stroke:var(--blue);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.kcard .v{margin-top:8px;font-size:38px;font-weight:500;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink)}
+.kcard .v small{font-size:13px;font-weight:500;letter-spacing:0;margin-left:4px;color:var(--sub)}
+.kcard .sb{font-size:11px;color:var(--sub);margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kcard .bar{height:4px;border-radius:2px;background:var(--blue-l);margin-top:10px;overflow:hidden}
+.kcard .bar i{display:block;height:100%;border-radius:2px;background:var(--blue)}
 
 /* 最近のサ活 */
 .recent{list-style:none;margin:0;padding:0}
@@ -256,17 +258,22 @@ h2 .push{margin-left:auto}
 .mini .n{transition:opacity .4s .35s}
 .mini.reveal:not(.in) .bar{height:0!important}
 .mini.reveal:not(.in) .n{opacity:0}
-.mini .c.hi .bar{background:var(--mint)}
+.mini .c.hi .bar{background:var(--blue)}
 .mini .c.hi .n{color:var(--ink)}
 .mini .x{font-size:11px;color:var(--sub);margin-top:6px;white-space:nowrap}
 
 #stats{grid-template-columns:minmax(0,1fr)}
 #map{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
 .sp-only{display:none}
-.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:24px 24px}
+.sgrid{display:block}
+.sg{display:grid;grid-template-columns:96px minmax(0,1fr);gap:0 24px;padding:20px 0;border-top:1px solid var(--line)}
+.sg:first-child{border-top:0;padding-top:4px}
+.sg:last-child{padding-bottom:0}
+.sg .gn{font-size:13px;font-weight:600;color:var(--blue);padding-top:3px}
+.sg .gi{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px 24px}
 .si .l{font-size:13px;color:var(--sub);font-weight:600}
-.si .v{font-size:30px;font-weight:800;line-height:1.25;color:var(--ink);white-space:nowrap}
-.si .v small{font-size:14px;font-weight:600;color:var(--sub);margin-left:3px}
+.si .v{font-size:30px;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.25;color:var(--ink);white-space:nowrap}
+.si .v small{font-size:14px;font-weight:500;letter-spacing:0;color:var(--sub);margin-left:3px}
 .si.txt .v{font-size:20px;padding-top:6px}
 .si .sc{font-size:11px;color:var(--sub);margin-top:2px;white-space:nowrap}
 .stats{width:100%;border-collapse:collapse;font-size:14px}
@@ -301,21 +308,23 @@ footer{display:none;color:var(--sub);font-size:10.5px;line-height:1.6;text-align
   .r2,.r3,#stats,#map{grid-template-columns:minmax(0,1fr)}
   .pc-only{display:none}
   .sp-only{display:block}
-  .sgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}
+  .sg{grid-template-columns:minmax(0,1fr);gap:12px}
+  .sg .gi{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}
   .si .v{font-size:26px}
   .si.txt .v{font-size:18px}
   .card{padding:18px 16px;border-radius:20px}
-  .hero{min-height:132px;padding:20px 18px;margin-bottom:16px;border-radius:20px}
+  .hero{min-height:124px;padding:20px 18px;border-radius:20px}
   .hero .gr{font-size:21px}
   .hero .hs{font-size:12px;margin-top:8px}
   .hero .cr b{font-size:16px}
   .hero .cr small{font-size:10px}
-  .cards{grid-template-columns:minmax(0,1fr);gap:10px}
-  .kcard{padding:14px 16px;gap:14px;border-radius:20px}
-  .kcard .ic{width:44px;height:44px}
-  .kcard .ic svg{width:22px;height:22px}
-  .kcard .v{font-size:24px}
-  .kcard .l{font-size:12px}
+  .cards{grid-template-columns:minmax(0,1fr);margin:12px 0 16px;border-radius:20px}
+  .kcard{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center;padding:14px 16px}
+  .kcard+.kcard{border-left:0;border-top:1px solid var(--line)}
+  .kcard .l{grid-column:1;grid-row:1}
+  .kcard .sb{grid-column:1;grid-row:2;margin-top:4px}
+  .kcard .v{grid-column:2;grid-row:1/3;margin:0;font-size:28px;text-align:right}
+  .kcard .bar{grid-column:1/3;grid-row:3;margin-top:10px}
   .mini{gap:4px}
   .mini .x{font-size:10px;letter-spacing:-.02em}
   .mini .n{font-size:10px}
@@ -564,12 +573,13 @@ function renderCards() {
     p: '<svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.400-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.400"/></svg>'
   };
   $('#kcards').innerHTML = `
-  <div class="kcard visits"><span class="ic">${IC.v}</span><div class="kt"><div class="v">${fmt(L.length)}<small>回</small></div><div class="l">訪問回数</div>
-    <div class="sb">今年 ${ty}回</div></div></div>
-  <div class="kcard"><span class="ic">${IC.f}</span><div class="kt"><div class="v">${fmt(facs)}<small>施設</small></div><div class="l">訪問施設数</div>
-    <div class="sb">最多 ${topFac ? esc(topFac.key.slice(0, 10)) + '（' + topFac.n + '回）' : '-'}</div></div></div>
-  <div class="kcard"><span class="ic">${IC.p}</span><div class="kt"><div class="v">${fmt(prefs)}<small>/ 47</small></div><div class="l">訪問都道府県</div>
-    <div class="sb">制覇率 ${fmt(prefs / 47 * 100, 0)}% ・ 最多 ${topPref ? esc(topPref.key) : '-'}</div></div></div>`;
+  <div class="kcard visits"><div class="l">${IC.v}訪問回数</div><div class="v">${fmt(L.length)}<small>回</small></div>
+    <div class="sb">今年 ${ty}回</div></div>
+  <div class="kcard"><div class="l">${IC.f}訪問施設数</div><div class="v">${fmt(facs)}<small>施設</small></div>
+    <div class="sb">最多 ${topFac ? esc(topFac.key.slice(0, 10)) + '（' + topFac.n + '回）' : '-'}</div></div>
+  <div class="kcard"><div class="l">${IC.p}訪問都道府県</div><div class="v">${fmt(prefs)}<small>/ 47</small></div>
+    <div class="sb">制覇率 ${fmt(prefs / 47 * 100, 0)}% ・ 最多 ${topPref ? esc(topPref.key) : '-'}</div>
+    <div class="bar"><i style="width:${prefs / 47 * 100}%"></i></div></div>`;
 }
 
 function niceMax(v) { const steps = [1, 2, 5, 10, 20, 25, 50, 100, 200, 500]; for (const s of steps) if (v <= s * 5) return s * 5; return Math.ceil(v / 100) * 100; }
@@ -656,24 +666,25 @@ function renderStats() {
   const tempsOf = (c, key) => { const a = c[key + 'Temps']; if (Array.isArray(a) && a.length) return a; return typeof c[key + 'Temp'] === 'number' ? [c[key + 'Temp']] : []; };
   const metric = (l, key) => {   // サ活ごとに平均(複数のサウナ室は平均)してから、全体の平均。入力のあったサ活だけが対象
     const per = L.map((c) => tempsOf(c, key)).filter((a) => a.length).map((a) => avg(a));
-    if (per.length) items.push({ l, v: fmt(avg(per), 1), u: '℃', cap: `入力 ${fmt(per.length)}件の平均` });
+    if (per.length) items.push({ g: '温度', l, v: fmt(avg(per), 1), u: '℃', cap: `入力 ${fmt(per.length)}件の平均` });
   };
   metric('平均サウナ温度', 'sauna'); metric('平均水風呂温度', 'water');
   if (D.length > 1) {
     const span = (new Date(D.at(-1).date) - new Date(D[0].date)) / 864e5;
     const uniq = [...new Set(D.map((c) => c.date))]; const gaps = [];
     for (let i = 1; i < uniq.length; i++) gaps.push((new Date(uniq[i]) - new Date(uniq[i - 1])) / 864e5);
-    items.push({ l: '平均訪問間隔', v: fmt(avg(gaps), 1), u: '日' });
-    items.push({ l: '月平均訪問回数', v: fmt(D.length / Math.max(1, span / 30.44), 1), u: '回' });
+    items.push({ g: 'ペース', l: '平均訪問間隔', v: fmt(avg(gaps), 1), u: '日' });
+    items.push({ g: 'ペース', l: '月平均訪問回数', v: fmt(D.length / Math.max(1, span / 30.44), 1), u: '回' });
     let best = 1, cur = 1; for (let i = 0; i < gaps.length; i++) { cur = gaps[i] === 1 ? cur + 1 : 1; best = Math.max(best, cur); }
-    items.push({ l: '最長連続サ活', v: best, u: '日' });
+    items.push({ g: 'ペース', l: '最長連続サ活', v: best, u: '日' });
     const bm = countBy(D, (c) => c.date.slice(0, 7))[0];
-    if (bm) items.push({ l: '最も多かった月', v: bm.key.replace('-', '年') + '月', u: `${bm.n}回`, txt: true });
-    items.push({ l: '初サ活', v: D[0].date.replace(/-/g, '/'), txt: true });
-    items.push({ l: '最新のサ活', v: D.at(-1).date.replace(/-/g, '/'), txt: true });
+    if (bm) items.push({ g: '記録', l: '最も多かった月', v: bm.key.replace('-', '年') + '月', u: `${bm.n}回`, txt: true });
+    items.push({ g: '記録', l: '初サ活', v: D[0].date.replace(/-/g, '/'), txt: true });
+    items.push({ g: '記録', l: '最新のサ活', v: D.at(-1).date.replace(/-/g, '/'), txt: true });
   }
+  const cell = (t) => `<div class="si ${t.txt ? 'txt' : ''}"><div class="l">${t.l}</div><div class="v">${esc(t.v)}${t.u ? `<small>${esc(t.u)}</small>` : ''}</div>${t.cap ? `<div class="sc">${esc(t.cap)}</div>` : ''}</div>`;
   $('#statgrid').innerHTML = items.length
-    ? items.map((t) => `<div class="si ${t.txt ? 'txt' : ''}"><div class="l">${t.l}</div><div class="v">${esc(t.v)}${t.u ? `<small>${esc(t.u)}</small>` : ''}</div>${t.cap ? `<div class="sc">${esc(t.cap)}</div>` : ''}</div>`).join('')
+    ? ['温度', 'ペース', '記録'].filter((g) => items.some((t) => t.g === g)).map((g) => `<div class="sg"><div class="gn">${g}</div><div class="gi">${items.filter((t) => t.g === g).map(cell).join('')}</div></div>`).join('')
     : '<div class="empty">データがありません</div>';
 }
 
