@@ -348,6 +348,7 @@ footer{display:none;color:var(--sub);font-size:10.5px;line-height:1.6;text-align
   footer{display:block}
 }
 /* すりガラス風の質感（背景のグラデーションの上に、半透明の白いカードを重ねる） */
+body{background:transparent}
 html{height:100%;background:linear-gradient(100deg,#c8ddea 0%,#c7dbe4 20%,#cad9db 30%,#ced9d1 40%,#e6e8df 50%,#e9e7d7 60%,#ebe8d4 70%,#ece7d4 76%,#eae9da 90%,#e9e9df 100%) no-repeat #dcdfd8}   /* ステータスバーの裏や、引っ張ったときの余白にも、同じ背景を出す */
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(100deg,#c8ddea 0%,#c7dbe4 20%,#cad9db 30%,#ced9d1 40%,#e6e8df 50%,#e9e7d7 60%,#ebe8d4 70%,#ece7d4 76%,#eae9da 90%,#e9e9df 100%)}   /* 参考画像の背景から、色を拾って、明るくした */
 .card,.cards{background:rgba(255,255,255,.88);box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 8px 32px rgba(40,80,160,.08)}
