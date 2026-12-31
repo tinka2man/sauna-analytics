@@ -376,6 +376,19 @@ header{border-bottom:0}
   body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
   aside{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:0;border:0;border-radius:22px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 8px 32px rgba(40,80,160,.14)}
 }
+/* 参考デザインに合わせる：背景は、ほぼ白の単色。カードは、不透明な白で、やわらかい影だけ */
+html{background:#fbfafb}
+.card,.cards{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 0 0 1px rgba(20,30,60,.04),0 4px 20px rgba(20,30,60,.06)}
+nav{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 0 0 1px rgba(20,30,60,.04),0 4px 20px rgba(20,30,60,.06)}
+@media(max-width:860px){aside{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 0 0 1px rgba(20,30,60,.04),0 4px 24px rgba(20,30,60,.10)}}
+/* スマホの下のタブバー：「ホーム〜月・曜日」と「データ」を、別々の浮いたエリアに分ける */
+@media(max-width:860px){
+  aside{background:transparent;box-shadow:none;border-radius:0;overflow:visible}
+  nav{position:relative;gap:0;background:transparent;box-shadow:none;border-radius:0;overflow:visible}
+  nav::before{content:"";position:absolute;left:0;top:0;bottom:0;width:calc((100% - 10px) * .8);border-radius:22px;background:#fff;box-shadow:0 0 0 1px rgba(20,30,60,.04),0 4px 24px rgba(20,30,60,.10)}
+  nav a{z-index:1}
+  nav a:last-child{margin-left:10px;border-radius:22px;background:#fff;box-shadow:0 0 0 1px rgba(20,30,60,.04),0 4px 24px rgba(20,30,60,.10)}
+}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
 </style>
 </head>
