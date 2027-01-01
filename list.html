@@ -144,6 +144,8 @@ nav{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow
   nav a{z-index:1}
   nav a:last-child{margin-left:10px;border-radius:22px;background:#fff;box-shadow:0 0 0 1px rgba(20,30,60,.04),0 4px 24px rgba(20,30,60,.10)}
 }
+/* スマホのヘッダーは、白い背景で上に固定（iOSが上端にかけるぼかしに、ロゴやボタンの色が混ざるのを防ぐ） */
+@media(max-width:860px){header{position:sticky;top:0;z-index:20;background:#fff!important}}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
 </style>
 </head>
